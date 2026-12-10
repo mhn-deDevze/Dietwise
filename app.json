@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "NutriSnap",
+    "slug": "nutrisnap",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "nutrisnap",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D0D0D"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nutrisnap.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0D0D0D",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.nutrisnap.app",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-font",
+      "expo-splash-screen",
+      "expo-sharing"
+    ],
+    "extra": {
+      "apiUrl": "http://127.0.0.1:3000",
+      "rcApiKey": "",
+      "rcEntitlementPro": "nutrisnap Premium",
+      "rcAppleApiKey": "",
+      "rcGoogleApiKey": "",
+      "rcMonthlyProductId": "prodf668026cd0",
+      "rcYearlyProductId": "prodf42229a7ca",
+      "rcCoins25ProductId": "prod16d2a1f781",
+      "rcCoins65ProductId": "prodeda41cd525",
+      "rcCoins175ProductId": "prod0fb80192b0"
+    },
+    "jsEngine": "hermes"
+  }
+}
