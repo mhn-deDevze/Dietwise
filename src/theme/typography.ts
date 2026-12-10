@@ -1,22 +1,38 @@
 /**
- * NutriSnap Typography System
+ * Dietwise typography: Bricolage Grotesque for display, Inter for body.
+ * Fonts are loaded in app/_layout.tsx via @expo-google-fonts.
  */
-import { Platform } from 'react-native';
 
-const fontFamily = Platform.select({
-  ios: 'System',
-  android: 'Roboto',
-  default: 'System',
-});
+export const fonts = {
+  display: 'BricolageGrotesque_800ExtraBold',
+  displayBold: 'BricolageGrotesque_700Bold',
+  body: 'Inter_400Regular',
+  bodyMedium: 'Inter_500Medium',
+  bodySemibold: 'Inter_600SemiBold',
+  bodyBold: 'Inter_700Bold',
+  bodyExtraBold: 'Inter_800ExtraBold',
+} as const;
+
+type Weight = string | number | undefined;
+
+/** Custom fonts carry their weight in the family name, so map fontWeight to a family. */
+export function fontForWeight(weight: Weight, display = false): string {
+  const w = weight === 'bold' ? 700 : weight === 'normal' || weight === undefined ? 400 : Number(weight) || 400;
+  if (display) return w >= 800 ? fonts.display : fonts.displayBold;
+  if (w >= 800) return fonts.bodyExtraBold;
+  if (w >= 700) return fonts.bodyBold;
+  if (w >= 600) return fonts.bodySemibold;
+  if (w >= 500) return fonts.bodyMedium;
+  return fonts.body;
+}
+
+const fontFamily = fonts.body;
 
 export const typography = {
   // Font families
   fontFamily,
-  fontFamilyBold: Platform.select({
-    ios: 'System',
-    android: 'Roboto',
-    default: 'System',
-  }),
+  fontFamilyBold: fonts.bodyBold,
+  fontFamilyDisplay: fonts.display,
 
   // Font sizes
   sizes: {
@@ -50,18 +66,21 @@ export const typography = {
 
   // Predefined text styles
   heading1: {
+    fontFamily: fonts.display,
     fontSize: 36,
     fontWeight: '800' as const,
     lineHeight: 43,
     letterSpacing: -0.5,
   },
   heading2: {
+    fontFamily: fonts.display,
     fontSize: 28,
     fontWeight: '700' as const,
     lineHeight: 34,
     letterSpacing: -0.3,
   },
   heading3: {
+    fontFamily: fonts.displayBold,
     fontSize: 22,
     fontWeight: '600' as const,
     lineHeight: 28,

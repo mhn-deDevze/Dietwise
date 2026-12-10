@@ -1,17 +1,16 @@
 import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
   Image,
   Alert,
-  TextInput,
   Keyboard,
   ScrollView,
   FlatList,
 } from 'react-native';
+import { Text, TextInput } from '../../src/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,14 +18,15 @@ import { useRouter } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { useTheme, typography, spacing, shadows } from '../../src/theme';
+import { useTheme, typography, spacing, shadows, brand, fonts } from '../../src/theme';
 import { useStore, FoodItem } from '../../src/store/useStore';
-import { analyzeMealImage, analyzeMealText, analyzeMealBarcode, AIError, AIErrorType } from '../../src/services/ai';
+import { analyzeMealImage, analyzeMealText, analyzeMealBarcode, transcribeAndAnalyzeAudio, AIError, AIErrorType } from '../../src/services/ai';
+import VoiceLogger from '../../src/components/VoiceLogger';
 import { searchFoods, searchFoodsLocal, SearchResult } from '../../src/services/foodSearch';
 import { sanitizeText } from '../../src/utils/sanitize';
 import { RecentFoods } from '../../src/components';
 
-type InputMode = 'search' | 'camera' | 'text' | 'barcode';
+type InputMode = 'search' | 'camera' | 'voice' | 'text' | 'barcode';
 
 export default function ScanScreen() {
   const { t } = useTranslation();
@@ -107,6 +107,7 @@ export default function ScanScreen() {
       case 'API_ERROR': return t('camera.errorApi');
       case 'NO_FOOD_DETECTED': return t('camera.errorNoFood');
       case 'PARSE_ERROR': return t('camera.errorParse');
+      case 'INSUFFICIENT_COINS': return 'You need 3 coins for an AI scan. Earn more with your streak or visit the shop.';
       default: return t('camera.error');
     }
   };
@@ -206,6 +207,28 @@ export default function ScanScreen() {
     }
   };
 
+  const handleAnalyzeVoice = async (uri: string) => {
+    if (!checkScanLimit()) return;
+    setIsScanning(true);
+    setErrorType(null);
+    try {
+      const store = useStore.getState();
+      const result = await transcribeAndAnalyzeAudio(uri, store.profile.isPremium);
+      store.setScanResults(result.foods);
+      store.setScanConfidence(result.confidence);
+      store.setScanImageUri(null);
+      if (typeof result.nutriCoins === 'number') {
+        store.updateProfile({ nutriCoins: result.nutriCoins });
+      }
+      store.incrementScanCount();
+      router.push('/food-detail');
+    } catch (e) {
+      setErrorType(e instanceof AIError ? e.type : 'NETWORK_ERROR');
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
   const handleBarcodeScanned = async ({ data }: { type: string; data: string }) => {
     if (isScanning) return;
     if (!checkScanLimit()) return;
@@ -233,6 +256,7 @@ export default function ScanScreen() {
   const modes: { id: InputMode; icon: string; label: string; coinCost?: number }[] = [
     { id: 'search', icon: 'search', label: 'Search' },
     { id: 'camera', icon: 'camera', label: 'Snap', coinCost: 3 },
+    { id: 'voice', icon: 'mic', label: 'Voice', coinCost: 3 },
     { id: 'text', icon: 'sparkles', label: 'AI Text', coinCost: 3 },
     { id: 'barcode', icon: 'barcode', label: 'Barcode', coinCost: 3 },
   ];
@@ -319,9 +343,9 @@ export default function ScanScreen() {
     <SafeAreaView style={[s.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={s.header}>
-        <Text style={[s.headerTitle, { color: colors.textPrimary }]}>Log Food</Text>
+        <Text style={[s.headerTitle, { color: colors.textPrimary }]}>Log a meal</Text>
         <Text style={[s.headerSub, { color: colors.textSecondary }]}>
-          Choose how to add your meal
+          Snap, say, type or search it
         </Text>
       </View>
 
@@ -502,6 +526,18 @@ export default function ScanScreen() {
         </View>
       )}
 
+      {/* ── Voice Mode ── */}
+      {activeMode === 'voice' && (
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
+          <VoiceLogger
+            onRecorded={handleAnalyzeVoice}
+            busy={isScanning}
+            errorText={errorType ? getErrorMessage(errorType) : null}
+            coinCost={isPremium ? undefined : 3}
+          />
+        </ScrollView>
+      )}
+
       {/* ── AI Text Mode ── */}
       {activeMode === 'text' && (
         <ScrollView style={s.textContainer} keyboardShouldPersistTaps="handled">
@@ -513,7 +549,7 @@ export default function ScanScreen() {
                 </View>
                 <Text style={[s.smartLogTitle, { color: colors.textPrimary }]}>AI Smart Log</Text>
                 {!isPremium && (
-                  <View style={[s.coinBadgeInline, { backgroundColor: '#FF950020' }]}>
+                  <View style={[s.coinBadgeInline, { backgroundColor: brand.sun }]}>
                     <Text style={s.coinBadgeInlineText}>
                       3 <Image source={require('../../assets/onecoin.png')} style={{width: 12, height: 12, resizeMode: 'contain', transform: [{translateY: 2}]}} />
                     </Text>
@@ -575,7 +611,7 @@ function ModePicker({ modes, activeMode, onSelect, colors, isPremium }: {
   isPremium?: boolean;
 }) {
   return (
-    <View style={[mp.row, { backgroundColor: colors.surfaceLight }]}>
+    <View style={[mp.row, { backgroundColor: colors.surface }]}>
       {modes.map((m) => {
         const active = m.id === activeMode;
         return (
@@ -593,15 +629,15 @@ function ModePicker({ modes, activeMode, onSelect, colors, isPremium }: {
               />
               {/* Superscript badge */}
               {!isPremium && m.coinCost ? (
-                <View style={[mp.badge, { backgroundColor: active ? 'rgba(255,255,255,0.25)' : '#FF950018' }]}>
+                <View style={[mp.badge, { backgroundColor: active ? 'rgba(212,242,90,0.25)' : brand.sun }]}>
                   <View style={{flexDirection: 'row', alignItems: 'center', gap: 2}}>
-                    <Text style={[mp.badgeText, { color: active ? colors.navPillText : '#FF9500' }]}>{m.coinCost}</Text>
+                    <Text style={[mp.badgeText, { color: active ? colors.navPillText : brand.forest }]}>{m.coinCost}</Text>
                     <Image source={require('../../assets/onecoin.png')} style={{width: 10, height: 10, resizeMode: 'contain'}} />
                   </View>
                 </View>
               ) : !m.coinCost ? (
-                <View style={[mp.badge, { backgroundColor: active ? 'rgba(255,255,255,0.25)' : colors.primary + '18' }]}>
-                  <Text style={[mp.badgeText, { color: active ? colors.navPillText : colors.primary }]}>FREE</Text>
+                <View style={[mp.badge, { backgroundColor: active ? 'rgba(212,242,90,0.25)' : brand.leaf }]}>
+                  <Text style={[mp.badgeText, { color: active ? colors.navPillText : brand.forest }]}>FREE</Text>
                 </View>
               ) : null}
             </View>
@@ -619,7 +655,7 @@ const mp = StyleSheet.create({
   row: {
     flexDirection: 'row',
     marginHorizontal: spacing.screenHorizontal,
-    borderRadius: 16,
+    borderRadius: 999,
     padding: 4,
     marginBottom: spacing.base,
   },
@@ -629,7 +665,7 @@ const mp = StyleSheet.create({
     justifyContent: 'center',
     gap: 3,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 999,
   },
   btnInner: {
     flexDirection: 'row',
@@ -642,11 +678,11 @@ const mp = StyleSheet.create({
     borderRadius: 5,
   },
   badgeText: {
-    fontSize: 8,
+    fontSize: 10,
     fontWeight: '800',
   },
   label: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
 });
@@ -661,8 +697,8 @@ const s = StyleSheet.create({
     paddingBottom: spacing.base,
   },
   headerTitle: {
-    fontSize: 26,
-    fontWeight: '800',
+    fontFamily: fonts.display,
+    fontSize: 30,
     letterSpacing: -0.5,
   },
   headerSub: {
@@ -975,6 +1011,6 @@ const s = StyleSheet.create({
   coinBadgeInlineText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#FF9500',
+    color: brand.forest,
   },
 });

@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -10,6 +9,7 @@ import {
   Platform,
   UIManager,
 } from 'react-native';
+import { Text } from '../../src/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -463,26 +463,26 @@ export default function HistoryScreen() {
                     {/* Macro pills */}
                     <View style={ds.macroPillsRow}>
                       <View style={[ds.macroPill, { backgroundColor: c.cardFat }]}>
-                        <Text style={[ds.macroPillValue, { color: c.fat }]}>
+                        <Text style={[ds.macroPillValue, { color: '#0E3B2E' }]}>
                           {Math.round(meal.totalFat)}g
                         </Text>
-                        <Text style={[ds.macroPillLabel, { color: c.fat }]}>
+                        <Text style={[ds.macroPillLabel, { color: '#0E3B2E' }]}>
                           {t('home.fat')}
                         </Text>
                       </View>
                       <View style={[ds.macroPill, { backgroundColor: c.cardProtein }]}>
-                        <Text style={[ds.macroPillValue, { color: c.protein }]}>
+                        <Text style={[ds.macroPillValue, { color: '#0E3B2E' }]}>
                           {Math.round(meal.totalProtein)}g
                         </Text>
-                        <Text style={[ds.macroPillLabel, { color: c.protein }]}>
+                        <Text style={[ds.macroPillLabel, { color: '#0E3B2E' }]}>
                           {t('home.protein')}
                         </Text>
                       </View>
                       <View style={[ds.macroPill, { backgroundColor: c.cardCarbs }]}>
-                        <Text style={[ds.macroPillValue, { color: c.carbs }]}>
+                        <Text style={[ds.macroPillValue, { color: '#0E3B2E' }]}>
                           {Math.round(meal.totalCarbs)}g
                         </Text>
-                        <Text style={[ds.macroPillLabel, { color: c.carbs }]}>
+                        <Text style={[ds.macroPillLabel, { color: '#0E3B2E' }]}>
                           {t('home.carbs')}
                         </Text>
                       </View>

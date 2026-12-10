@@ -1,5 +1,9 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  View,
+  StyleSheet,
+} from 'react-native';
+import { Text } from './AppText';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { typography, useTheme } from '../theme';
 
@@ -27,7 +31,7 @@ export default function CalorieRing({
   const getRingColors = (): [string, string] => {
     if (rawPercentage >= 1.0)  return ['#FF3B30', '#E0312B']; // Over limit — Red
     if (rawPercentage >= 0.85) return ['#FF6B3D', '#FF5722']; // Warning — Deep Orange
-    if (rawPercentage >= 0.65) return ['#FF9500', '#FF8C00']; // Caution — Orange
+    if (rawPercentage >= 0.65) return ['#FF7A45', '#FF8C00']; // Caution — Orange
     if (rawPercentage >= 0.45) return ['#FFCC00', '#F5B800']; // Moderate — Yellow
     if (rawPercentage >= 0.25) return ['#8BC34A', '#7CB342']; // Good — Light Green
     return ['#4CAF50', '#43A047']; // Start — Green

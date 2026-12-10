@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -9,13 +8,16 @@ import {
   Modal,
   Image,
 } from 'react-native';
+import { Text } from '../../src/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { typography, spacing, shadows, useTheme } from '../../src/theme';
+import { spacing, brand, fonts, useTheme } from '../../src/theme';
 import { useStore } from '../../src/store/useStore';
-import { CalorieRing, WaterTracker, FastingTimer } from '../../src/components';
+import CalorieHero from '../../src/components/home/CalorieHero';
+import WaterCard from '../../src/components/home/WaterCard';
+import FastingCard from '../../src/components/home/FastingCard';
 import { formatCalories } from '../../src/utils/calories';
 import { getLocalToday } from '../../src/utils/date';
 import { generateDailyInsights } from '../../src/services/ai';
@@ -60,9 +62,9 @@ export default function HomeScreen() {
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Good Morning,';
-    if (hour < 18) return 'Good Afternoon,';
-    return 'Good Evening,';
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
   };
   const past28Days = useMemo(() => {
     const days = [];
@@ -102,24 +104,20 @@ export default function HomeScreen() {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginBottom: spacing.xl,
-    },
-    headerLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      marginBottom: spacing.base,
       gap: 12,
     },
     headerTextWrapper: {
+      flex: 1,
       justifyContent: 'center',
     },
     headerGreeting: {
       fontSize: 14,
       color: c.textSecondary,
-      fontWeight: '600',
     },
     headerName: {
-      fontSize: 20,
-      fontWeight: '800',
+      fontFamily: fonts.display,
+      fontSize: 26,
       color: c.textPrimary,
       letterSpacing: -0.5,
     },
@@ -129,50 +127,35 @@ export default function HomeScreen() {
       gap: 8,
     },
     proBadge: {
-      backgroundColor: '#A855F7',
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 8,
+      backgroundColor: brand.zest,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      borderRadius: 999,
     },
     proBadgeText: {
-      color: '#FFF',
-      fontSize: 11,
+      color: brand.forest,
+      fontSize: 12,
       fontWeight: '800',
       letterSpacing: 0.5,
     },
-    tokenBadge: {
+    pill: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: 'rgba(255,149,0,0.1)',
       paddingHorizontal: 12,
       paddingVertical: 8,
-      borderRadius: 16,
-      gap: 4,
+      borderRadius: 999,
+      gap: 5,
     },
-    tokenText: {
-      fontSize: 15,
+    pillText: {
+      fontSize: 14,
       fontWeight: '800',
-      color: '#FF9500',
-    },
-    avatar: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      backgroundColor: c.surfaceLight,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderWidth: 2,
-      borderColor: c.primary + '30',
-      ...shadows.sm,
+      color: brand.forest,
     },
     streakBanner: {
-      backgroundColor: c.surface,
-      borderRadius: 24,
+      backgroundColor: brand.tangerine,
+      borderRadius: 28,
       padding: 20,
       marginBottom: spacing.xl,
-      ...shadows.md,
-      borderWidth: 1,
-      borderColor: tierInfo.color + '33',
     },
     streakBannerHeader: {
       flexDirection: 'row',
@@ -183,19 +166,20 @@ export default function HomeScreen() {
       width: 48,
       height: 48,
       borderRadius: 16,
-      backgroundColor: 'rgba(255, 149, 0, 0.12)',
+      backgroundColor: brand.oat,
       alignItems: 'center',
       justifyContent: 'center',
     },
     streakBannerTitle: {
-      fontSize: 18,
-      fontWeight: '800',
-      color: c.textPrimary,
+      fontFamily: fonts.display,
+      fontSize: 22,
+      color: brand.forest,
       letterSpacing: -0.3,
     },
     streakBannerSub: {
       fontSize: 13,
-      color: c.textSecondary,
+      fontWeight: '600',
+      color: brand.forest,
       marginTop: 2,
     },
     streakWeekRow: {
@@ -204,7 +188,7 @@ export default function HomeScreen() {
       marginTop: 18,
       paddingTop: 18,
       borderTopWidth: 1,
-      borderTopColor: 'rgba(0,0,0,0.05)',
+      borderTopColor: 'rgba(14,59,46,0.2)',
     },
     streakDayCol: {
       alignItems: 'center',
@@ -219,122 +203,58 @@ export default function HomeScreen() {
     },
     streakDayText: { fontSize: 13, marginTop: 4 },
     streakExpandBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 8 },
-    streakExpandText: { color: c.textSecondary, fontSize: 13, fontWeight: '600' },
-    streakExpandedBody: { marginTop: 12, borderTopWidth: 1, borderColor: c.border, paddingTop: 16 },
-    roadmapContainer: { marginBottom: 20, backgroundColor: 'rgba(255,149,0,0.05)', padding: 14, borderRadius: 12 },
-    roadmapTitle: { fontSize: 14, fontWeight: '700', color: c.textPrimary, marginBottom: 6 },
+    streakExpandText: { color: brand.forest, fontSize: 13, fontWeight: '700' },
+    streakExpandedBody: { marginTop: 12, borderTopWidth: 1, borderColor: 'rgba(14,59,46,0.2)', paddingTop: 16 },
+    roadmapContainer: { marginBottom: 20, backgroundColor: brand.oat, padding: 14, borderRadius: 16 },
+    roadmapTitle: { fontSize: 14, fontWeight: '700', color: brand.forest, marginBottom: 6 },
     roadmapNodes: { flexDirection: 'row', alignItems: 'center' },
-    roadmapText: { fontSize: 14, color: '#FF9500', fontWeight: 'bold' },
-    calendarTitle: { fontSize: 14, fontWeight: '700', color: c.textPrimary, marginBottom: 12 },
+    roadmapText: { fontSize: 14, color: brand.forest, fontWeight: '700' },
+    calendarTitle: { fontSize: 14, fontWeight: '700', color: brand.forest, marginBottom: 12 },
     calendarGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
-    calendarCell: { width: 34, height: 34, borderRadius: 17, backgroundColor: c.border, justifyContent: 'center', alignItems: 'center' },
-    calendarCellActive: { backgroundColor: 'rgba(255, 149, 0, 0.15)', borderWidth: 1, borderColor: '#FF9500' },
-    calendarDayText: { fontSize: 12, color: c.textMuted },
+    calendarCell: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(14,59,46,0.12)', justifyContent: 'center', alignItems: 'center' },
+    calendarCellActive: { backgroundColor: brand.forest },
+    calendarDayText: { fontSize: 12, color: brand.forest },
 
     sectionHeader: {
-      fontSize: 18,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 20,
       color: c.textPrimary,
       marginBottom: 12,
-    },
-
-    heroCard: {
-      backgroundColor: c.surface,
-      borderRadius: 24,
-      padding: 24,
-      marginBottom: 16,
-      ...shadows.md,
-      alignItems: 'center',
-      borderWidth: 1,
-      borderColor: 'rgba(0,0,0,0.03)',
-    },
-    heroMacroRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      width: '100%',
-      marginTop: 24,
-    },
-    heroMacroItem: {
-      flex: 1,
-      alignItems: 'flex-start',
-      paddingHorizontal: 4,
-    },
-    heroMacroTitleRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      width: '100%',
-    },
-    heroMacroHeaderRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 4,
-    },
-    heroMacroLabel: {
-      fontSize: 12,
-      fontWeight: '700',
-      color: c.textPrimary,
-    },
-    heroMacroValue: {
-      fontSize: 11,
-      color: c.textSecondary,
-      fontWeight: '600',
-    },
-    heroMacroBarBg: {
-      width: '100%',
-      height: 4,
-      backgroundColor: c.border,
-      borderRadius: 2,
-      marginTop: 6,
-      overflow: 'hidden',
-    },
-    heroMacroBarFill: {
-      height: '100%',
-      borderRadius: 2,
     },
 
     logMealBtn: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: '#1C1C1E',
-      borderRadius: 24,
-      paddingVertical: 16,
+      backgroundColor: brand.zest,
+      borderRadius: 999,
+      height: 56,
       marginBottom: spacing.xl,
       gap: 8,
     },
     logMealBtnText: {
-      color: '#fff',
-      fontSize: 15,
+      color: brand.forest,
+      fontSize: 16,
       fontWeight: '700',
     },
 
     targetsRow: {
       flexDirection: 'row',
       gap: 12,
-      marginBottom: spacing.xl,
-    },
-    targetLinkCard: {
-      flex: 1,
+      marginBottom: 12,
     },
 
     diaryGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 12,
-      justifyContent: 'space-between',
+      gap: 10,
     },
     diaryCard: {
-      width: (SCREEN_WIDTH - spacing.screenHorizontal * 2 - 12) / 2,
       backgroundColor: c.surface,
-      borderRadius: 16,
-      padding: 16,
+      borderRadius: 22,
+      paddingVertical: 14,
+      paddingHorizontal: 16,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      ...shadows.sm,
-      borderWidth: 1,
-      borderColor: 'rgba(0,0,0,0.03)',
     },
     diaryCardLeft: {
       flex: 1,
@@ -346,25 +266,26 @@ export default function HomeScreen() {
       marginBottom: 2,
     },
     diaryCals: {
-      fontSize: 12,
+      fontSize: 13,
       color: c.textSecondary,
     },
     diaryAddBtn: {
-      backgroundColor: '#1C1C1E',
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 16,
+      backgroundColor: c.textPrimary,
+      paddingHorizontal: 14,
+      height: 36,
+      justifyContent: 'center',
+      borderRadius: 999,
     },
     diaryAddBtnText: {
-      color: '#fff',
-      fontSize: 12,
+      color: c.background,
+      fontSize: 13,
       fontWeight: '700',
     },
 
     // ── Coin Modal ──
     coinModalOverlay: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.55)',
+      backgroundColor: c.overlay,
       justifyContent: 'center' as const,
       alignItems: 'center' as const,
       padding: 24,
@@ -376,9 +297,7 @@ export default function HomeScreen() {
       borderRadius: 28,
       padding: 28,
       alignItems: 'center' as const,
-      ...shadows.lg,
-      borderWidth: 1,
-      borderColor: 'rgba(255,149,0,0.12)',
+
     },
     coinModalClose: {
       position: 'absolute' as const,
@@ -395,7 +314,7 @@ export default function HomeScreen() {
       width: 88,
       height: 88,
       borderRadius: 44,
-      backgroundColor: 'rgba(255,149,0,0.1)',
+      backgroundColor: brand.sun,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
       marginBottom: 12,
@@ -403,7 +322,7 @@ export default function HomeScreen() {
     coinModalBalance: {
       fontSize: 44,
       fontWeight: '900' as const,
-      color: '#FF9500',
+      color: brand.forest,
       letterSpacing: -1,
     },
     coinModalBalanceLabel: {
@@ -419,13 +338,13 @@ export default function HomeScreen() {
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       gap: 6,
-      backgroundColor: '#A855F7',
+      backgroundColor: brand.zest,
       paddingHorizontal: 12,
       paddingVertical: 6,
       borderRadius: 20,
     },
     coinModalProText: {
-      color: '#FFF',
+      color: brand.forest,
       fontSize: 12,
       fontWeight: '700' as const,
     },
@@ -470,7 +389,7 @@ export default function HomeScreen() {
     coinModalEarnAmount: {
       fontSize: 14,
       fontWeight: '800' as const,
-      color: '#00C853',
+      color: brand.leaf,
     },
     coinModalActions: {
       width: '100%' as any,
@@ -482,12 +401,12 @@ export default function HomeScreen() {
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
       gap: 8,
-      backgroundColor: '#1C1C1E',
+      backgroundColor: brand.forest,
       paddingVertical: 15,
       borderRadius: 16,
     },
     coinModalShopBtnText: {
-      color: '#FFF',
+      color: brand.oat,
       fontSize: 15,
       fontWeight: '700' as const,
     },
@@ -496,14 +415,14 @@ export default function HomeScreen() {
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
       gap: 6,
-      backgroundColor: 'rgba(168,85,247,0.08)',
+      backgroundColor: brand.zest,
       paddingVertical: 14,
       borderRadius: 16,
       borderWidth: 1.5,
-      borderColor: 'rgba(168,85,247,0.25)',
+      borderColor: brand.zest,
     },
     coinModalUpgradeBtnText: {
-      color: '#A855F7',
+      color: brand.forest,
       fontSize: 15,
       fontWeight: '700' as const,
     },
@@ -513,33 +432,59 @@ export default function HomeScreen() {
     <SafeAreaView style={ds.container} edges={['top']}>
       <ScrollView contentContainerStyle={ds.scrollContent} showsVerticalScrollIndicator={false}>
         
-        {/* Top Profile Header */}
+        {/* Header: date, greeting, streak and coin pills */}
         <View style={ds.headerRow}>
-          <View style={ds.headerLeft}>
-            <TouchableOpacity style={ds.avatar} onPress={() => router.push('/profile')} activeOpacity={0.8}>
-               <Ionicons name="person" size={20} color={c.primary} />
-            </TouchableOpacity>
-            <View style={ds.headerTextWrapper}>
-              <Text style={ds.headerGreeting}>{getGreeting()}</Text>
-              <Text style={ds.headerName}>{profile.name || t('home.user')}</Text>
-            </View>
-          </View>
+          <TouchableOpacity style={ds.headerTextWrapper} onPress={() => router.push('/profile')} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="Open profile">
+            <Text style={ds.headerGreeting} numberOfLines={1}>
+              {getGreeting()} · {new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
+            </Text>
+            <Text style={ds.headerName} numberOfLines={1}>
+              {(profile.name || t('home.user')).split(' ')[0]}
+            </Text>
+          </TouchableOpacity>
           <View style={ds.headerRight}>
             {profile.isPremium && (
               <View style={ds.proBadge}>
                 <Text style={ds.proBadgeText}>PRO</Text>
               </View>
             )}
-            <TouchableOpacity 
-              style={ds.tokenBadge} 
+            <View style={[ds.pill, { backgroundColor: brand.tangerine }]} accessibilityLabel={`${streakDays} day streak`}>
+              <Ionicons name="flame" size={15} color={brand.forest} />
+              <Text style={ds.pillText}>{streakDays}</Text>
+            </View>
+            <TouchableOpacity
+              style={[ds.pill, { backgroundColor: brand.sun }]}
               onPress={handleTokenPress}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={`${profile.nutriCoins} coins, open wallet`}
             >
-              <Image source={require('../../assets/onecoin.png')} style={{width: 18, height: 18, resizeMode: 'contain'}} />
-              <Text style={ds.tokenText}>{profile.nutriCoins}</Text>
+              <Image source={require('../../assets/onecoin.png')} style={{width: 16, height: 16, resizeMode: 'contain'}} />
+              <Text style={ds.pillText}>{profile.nutriCoins}</Text>
             </TouchableOpacity>
           </View>
         </View>
+
+        <CalorieHero
+          calories={totals.calories}
+          goal={calorieGoal}
+          protein={totals.protein}
+          carbs={totals.carbs}
+          fat={totals.fat}
+          proteinGoal={profile.proteinGoal}
+          carbsGoal={profile.carbsGoal}
+          fatGoal={profile.fatGoal}
+        />
+
+        <View style={ds.targetsRow}>
+          <WaterCard />
+          <FastingCard />
+        </View>
+
+        <TouchableOpacity style={ds.logMealBtn} onPress={() => router.push('/(tabs)/scan')} activeOpacity={0.85} accessibilityRole="button">
+          <Ionicons name="scan" size={20} color={brand.forest} />
+          <Text style={ds.logMealBtnText}>Scan a meal</Text>
+        </TouchableOpacity>
 
         <View style={ds.streakBanner}>
           <TouchableOpacity 
@@ -553,7 +498,7 @@ export default function HomeScreen() {
                </View>
                <View>
                   <Text style={ds.streakBannerTitle}>
-                    {streakDays} Day Streak!
+                    {streakDays}-day streak
                   </Text>
                  <Text style={ds.streakBannerSub}>
                    {totals.calories > 0 ? <><Image source={tierInfo.icon} style={{width: 14, height: 14, resizeMode: 'contain', transform: [{translateY: 2}]}} /> {tierInfo.tier} Tier · +{tierInfo.dailyRate} <Image source={require('../../assets/onecoin.png')} style={{width: 12, height: 12, resizeMode: 'contain', transform: [{translateY: 2}]}} />/day</> : "Log a meal to keep it going!"}
@@ -562,7 +507,7 @@ export default function HomeScreen() {
             </View>
             <View style={ds.streakExpandBtn}>
                <Text style={ds.streakExpandText}>{streakExpanded ? "Less" : "View"}</Text>
-               <Ionicons name={streakExpanded ? "chevron-up" : "chevron-down"} size={16} color={c.textSecondary} />
+               <Ionicons name={streakExpanded ? "chevron-up" : "chevron-down"} size={16} color={brand.forest} />
             </View>
           </TouchableOpacity>
 
@@ -574,19 +519,19 @@ export default function HomeScreen() {
             marginTop: 14, 
             paddingTop: 14, 
             borderTopWidth: 1, 
-            borderTopColor: c.border,
+            borderTopColor: 'rgba(14,59,46,0.2)',
           }}>
             <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
               <View>
-                <Text style={{fontSize: 14, fontWeight: '700', color: c.textPrimary}}>Streak Freezes</Text>
-                <Text style={{fontSize: 11, color: c.textMuted}}>Auto-used if you miss a day</Text>
+                <Text style={{fontSize: 14, fontWeight: '700', color: brand.forest}}>Streak freezes</Text>
+                <Text style={{fontSize: 12, color: brand.forest}}>Used automatically if you miss a day</Text>
               </View>
             </View>
             <View style={{flexDirection: 'row', alignItems: 'center', gap: 6}}>
               {[0, 1].map((i) => (
                 <View key={i} style={{
                   width: 32, height: 32, borderRadius: 10,
-                  backgroundColor: i < profile.streakFreezes ? 'transparent' : c.border + '60',
+                  backgroundColor: i < profile.streakFreezes ? 'transparent' : 'rgba(14,59,46,0.12)',
                   alignItems: 'center', justifyContent: 'center',
                 }}>
                   {i < profile.streakFreezes ? <Image source={require('../../assets/streakfreeze.png')} style={{width: 32, height: 32, resizeMode: 'contain'}} /> : <Text style={{fontSize: 16}}>·</Text>}
@@ -643,21 +588,21 @@ export default function HomeScreen() {
                    <View style={[
                      ds.streakDayCircle, 
                      { 
-                       backgroundColor: isActive ? tierInfo.color + '25' : 'transparent',
+                       backgroundColor: isActive ? brand.forest : 'rgba(14,59,46,0.12)',
                        borderWidth: isToday ? 2 : 0,
-                       borderColor: tierInfo.color
+                       borderColor: brand.forest
                      }
                    ]}>
                      {isActive ? (
                        <Image source={require('../../assets/streak.png')} style={{width: 16, height: 16, resizeMode: 'contain'}} />
                      ) : (
-                       <View style={{width: 8, height: 8, borderRadius: 4, backgroundColor: c.textMuted}} />
+                       <View style={{width: 8, height: 8, borderRadius: 4, backgroundColor: brand.forest, opacity: 0.4}} />
                      )}
                    </View>
                    <Text style={[
                      ds.streakDayText, 
                      { 
-                       color: isToday ? c.textPrimary : c.textSecondary, 
+                       color: brand.forest, 
                        fontWeight: isToday ? '800' : '600' 
                      }
                    ]}>{day}</Text>
@@ -668,66 +613,12 @@ export default function HomeScreen() {
           )}
         </View>
 
-        <Text style={ds.sectionHeader}>Your Daily Balance</Text>
-        
-        <View style={ds.heroCard}>
-          <CalorieRing
-            consumed={totals.calories}
-            goal={calorieGoal}
-            size={SCREEN_WIDTH * 0.55}
-          />
-
-          <View style={ds.heroMacroRow}>
-             <View style={ds.heroMacroItem}>
-                <View style={ds.heroMacroTitleRow}>
-                  <View style={ds.heroMacroHeaderRow}>
-                    <Ionicons name="barbell" size={12} color={c.protein} />
-                    <Text style={ds.heroMacroLabel}>Protein</Text>
-                  </View>
-                  <Text style={ds.heroMacroValue}>{Math.round(totals.protein)}/{profile.proteinGoal}g</Text>
-                </View>
-                <View style={ds.heroMacroBarBg}>
-                  <View style={[ds.heroMacroBarFill, { width: `${Math.min(totals.protein / Math.max(profile.proteinGoal, 1), 1) * 100}%`, backgroundColor: c.protein }]} />
-                </View>
-             </View>
-             <View style={ds.heroMacroItem}>
-                <View style={ds.heroMacroTitleRow}>
-                  <View style={ds.heroMacroHeaderRow}>
-                    <Ionicons name="restaurant" size={12} color={c.carbs} />
-                    <Text style={ds.heroMacroLabel}>Carbs</Text>
-                  </View>
-                  <Text style={ds.heroMacroValue}>{Math.round(totals.carbs)}/{profile.carbsGoal}g</Text>
-                </View>
-                <View style={ds.heroMacroBarBg}>
-                  <View style={[ds.heroMacroBarFill, { width: `${Math.min(totals.carbs / Math.max(profile.carbsGoal, 1), 1) * 100}%`, backgroundColor: c.carbs }]} />
-                </View>
-             </View>
-             <View style={ds.heroMacroItem}>
-                <View style={ds.heroMacroTitleRow}>
-                  <View style={ds.heroMacroHeaderRow}>
-                    <Ionicons name="water" size={12} color={c.fat} />
-                    <Text style={ds.heroMacroLabel}>Fat</Text>
-                  </View>
-                  <Text style={ds.heroMacroValue}>{Math.round(totals.fat)}/{profile.fatGoal}g</Text>
-                </View>
-                <View style={ds.heroMacroBarBg}>
-                  <View style={[ds.heroMacroBarFill, { width: `${Math.min(totals.fat / Math.max(profile.fatGoal, 1), 1) * 100}%`, backgroundColor: c.fat }]} />
-                </View>
-             </View>
-          </View>
-        </View>
-
-        <TouchableOpacity style={ds.logMealBtn} onPress={() => router.push('/(tabs)/scan')} activeOpacity={0.8}>
-          <Ionicons name="camera" size={20} color="#FFF" />
-          <Text style={ds.logMealBtnText}>Log Meal (AI Scanner)</Text>
-        </TouchableOpacity>
-
         {/* Daily Insight (premium) */}
         {profile.isPremium && dailyInsight.text && !dailyInsight.dismissed && (
-          <View style={{ backgroundColor: c.surface, borderRadius: 20, padding: 18, marginBottom: spacing.xl, borderWidth: 1, borderColor: c.primary + '25', ...shadows.sm }}>
+          <View style={{ backgroundColor: c.surface, borderRadius: 22, padding: 18, marginBottom: spacing.xl }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="sparkles" size={18} color={c.primary} />
+                <Ionicons name="sparkles" size={18} color={brand.leaf} />
                 <Text style={{ fontSize: 15, fontWeight: '700', color: c.textPrimary }}>Daily Insight</Text>
               </View>
               <TouchableOpacity onPress={dismissDailyInsight} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
@@ -738,35 +629,7 @@ export default function HomeScreen() {
           </View>
         )}
 
-        <Text style={ds.sectionHeader}>Daily Targets</Text>
-        <View style={ds.targetsRow}>
-          <TouchableOpacity 
-            style={ds.targetLinkCard} 
-            activeOpacity={0.8}
-            onPress={() => router.push('/water' as any)}
-            accessibilityRole="button"
-            accessibilityLabel="Water tracker, open water log"
-          >
-            <WaterTracker />
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={ds.targetLinkCard} 
-            activeOpacity={0.8}
-            onPress={() => {
-              if (profile.isPremium) {
-                router.push('/fasting' as any);
-              } else {
-                router.push('/paywall' as any);
-              }
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={profile.isPremium ? 'Fasting timer, open fasting' : 'Fasting, upgrade to unlock'}
-          >
-            <FastingTimer />
-          </TouchableOpacity>
-        </View>
-
-        <Text style={ds.sectionHeader}>Diary</Text>
+        <Text style={ds.sectionHeader}>Today's meals</Text>
         <View style={ds.diaryGrid}>
           {mealGroups.map((group) => {
             const meals = todaysMeals.filter((m) => m.type === group.type);
@@ -849,13 +712,13 @@ export default function HomeScreen() {
               <View style={ds.coinModalEarnRow}>
                 <Image source={require('../../assets/streakfreeze.png')} style={{width: 16, height: 16, resizeMode: 'contain', marginRight: 10}} />
                 <Text style={ds.coinModalEarnText}>Streak Freeze</Text>
-                <Text style={[ds.coinModalEarnAmount, { color: '#FF6B6B' }]}>-15</Text>
+                <Text style={[ds.coinModalEarnAmount, { color: brand.tangerine }]}>-15</Text>
               </View>
               {!profile.isPremium && (
                 <View style={ds.coinModalEarnRow}>
                   <Text style={ds.coinModalEarnIcon}>✨</Text>
                   <Text style={ds.coinModalEarnText}>AI Scan</Text>
-                  <Text style={[ds.coinModalEarnAmount, { color: '#FF6B6B' }]}>-3</Text>
+                  <Text style={[ds.coinModalEarnAmount, { color: brand.tangerine }]}>-3</Text>
                 </View>
               )}
             </View>
@@ -876,7 +739,7 @@ export default function HomeScreen() {
                   onPress={() => { setShowCoinModal(false); router.push('/paywall'); }}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="diamond" size={16} color="#A855F7" />
+                  <Ionicons name="diamond" size={16} color="#A98BFF" />
                   <Text style={ds.coinModalUpgradeBtnText}>Upgrade to PRO</Text>
                 </TouchableOpacity>
               )}
@@ -891,7 +754,7 @@ export default function HomeScreen() {
           activeOpacity={1}
           onPress={clearMilestoneAlert}
         >
-          <TouchableOpacity activeOpacity={1} style={[ds.coinModalCard, { borderColor: 'rgba(255,149,0,0.2)' }]}>
+          <TouchableOpacity activeOpacity={1} style={ds.coinModalCard}>
             <Text style={{ fontSize: 56, marginBottom: 8 }}>🎉</Text>
             <Text style={{ fontSize: 22, fontWeight: '800', color: c.textPrimary, textAlign: 'center' }}>
               {milestoneAlert?.tier} Milestone!

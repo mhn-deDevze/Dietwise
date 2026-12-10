@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -10,6 +9,7 @@ import {
   Alert,
   Platform,
 } from 'react-native';
+import { Text } from '../src/components/AppText';
 import Constants from 'expo-constants';
 import RevenueCatUI from 'react-native-purchases-ui';
 import * as Linking from 'expo-linking';
@@ -18,7 +18,8 @@ import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { safeGoBack } from '../src/utils/navigation';
-import { typography, spacing, shadows, useTheme } from '../src/theme';
+import { typography, spacing, shadows, darkColors, brand, fonts } from '../src/theme';
+import { Sage } from '../src/components/Sage';
 import { useStore } from '../src/store/useStore';
 import {
   getCurrentOffering,
@@ -39,7 +40,8 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 export default function PaywallScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { colors: c } = useTheme();
+  // The paywall always uses the Forest (premium dark) palette.
+  const c = darkColors;
   const loadUserData = useStore((s) => s.loadUserData);
   const [isLoadingPurchase, setIsLoadingPurchase] = useState(false);
   const [availablePackages, setAvailablePackages] = useState<any[]>([]);
@@ -51,24 +53,23 @@ export default function PaywallScreen() {
     { key: 'feature2', icon: 'time', desc: t('paywall.feature2') },
     { key: 'feature3', icon: 'pulse', desc: t('paywall.feature3') },
     { key: 'feature5', icon: 'download', desc: t('paywall.feature5') },
-    { key: 'feature6', icon: 'eye-off', desc: t('paywall.feature6') },
   ];
 
   const plans = [
     {
       key: 'monthly',
       label: t('paywall.monthly'),
-      price: '$7.99',
+      price: '',
       period: t('paywall.perMonth'),
       badge: null,
     },
     {
       key: 'yearly',
       label: t('paywall.yearly'),
-      price: '$39.99',
+      price: '',
       period: t('paywall.perYear'),
-      badge: t('paywall.save50'),
-      savings: t('paywall.yearlyBreakdown'),
+      badge: t('paywall.bestValue', { defaultValue: 'Best value' }),
+      savings: null as string | null,
     },
   ];
 
@@ -115,7 +116,8 @@ export default function PaywallScreen() {
     const fallbackType = key === 'yearly' ? 'ANNUAL' : 'MONTHLY';
     const fallbackPackage = availablePackages.find((p) => p.packageType === fallbackType);
     if (fallbackPackage?.product?.priceString) return String(fallbackPackage.product.priceString);
-    return fallbackPrice;
+    // Never show a hard-coded price: the store's localized price is required.
+    return fallbackPrice || '…';
   };
 
   const handleSubscribe = async () => {
@@ -287,10 +289,10 @@ export default function PaywallScreen() {
       marginBottom: spacing.xl,
     },
     premiumBadge: {
-      width: 80,
-      height: 80,
-      borderRadius: 40,
-      backgroundColor: '#A855F7' + '20',
+      width: 108,
+      height: 108,
+      borderRadius: 54,
+      backgroundColor: brand.zest,
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: spacing.base,
@@ -340,7 +342,7 @@ export default function PaywallScreen() {
     },
     comparisonLabelPro: {
       ...typography.caption,
-      color: '#A855F7',
+      color: brand.zest,
       fontWeight: '700',
     },
     comparisonRow: {
@@ -430,7 +432,7 @@ export default function PaywallScreen() {
     },
     planBadgeText: {
       ...typography.caption,
-      color: c.white,
+      color: brand.forest,
       fontWeight: '700',
     },
     planRadio: {
@@ -487,11 +489,10 @@ export default function PaywallScreen() {
       alignItems: 'center',
       justifyContent: 'center',
       gap: 8,
-      backgroundColor: c.navPill,
-      paddingVertical: spacing.base,
-      borderRadius: 16,
+      backgroundColor: brand.zest,
+      height: 58,
+      borderRadius: 999,
       marginBottom: spacing.md,
-      ...shadows.md,
     },
     subscribeText: {
       ...typography.subtitle,
@@ -547,7 +548,7 @@ export default function PaywallScreen() {
         {/* Header */}
         <View style={ds.header}>
           <View style={ds.premiumBadge}>
-            <Ionicons name="diamond" size={36} color="#A855F7" />
+            <Sage pose="cheer" size={92} decorative />
           </View>
           <Text style={ds.title}>Unlock your Advanced AI</Text>
           <Text style={ds.subtitle}>Upgrade to Pro and tap into our highest intelligence tier.</Text>
@@ -560,8 +561,8 @@ export default function PaywallScreen() {
               <Text style={ds.comparisonLabel}>Free Tier</Text>
             </View>
             <View style={[ds.comparisonCol, ds.comparisonColPro]}>
-              <Ionicons name="diamond" size={14} color="#A855F7" />
-              <Text style={ds.comparisonLabelPro}>NutriSnap Pro</Text>
+              <Ionicons name="diamond" size={14} color={brand.zest} />
+              <Text style={ds.comparisonLabelPro}>Dietwise Premium</Text>
             </View>
           </View>
 
@@ -599,17 +600,8 @@ export default function PaywallScreen() {
               <Ionicons name="checkmark-circle" size={18} color={c.success} />
             </View>
           </View>
-          <View style={ds.comparisonRow}>
-            <Text style={ds.comparisonItem}>Data Export</Text>
-            <View style={ds.comparisonIconBox}>
-              <Ionicons name="close-circle" size={18} color={c.textMuted} />
-            </View>
-            <View style={ds.comparisonIconBox}>
-              <Ionicons name="checkmark-circle" size={18} color={c.success} />
-            </View>
-          </View>
           <View style={[ds.comparisonRow, { borderBottomWidth: 0 }]}>
-            <Text style={ds.comparisonItem}>No Ad Interruptions</Text>
+            <Text style={ds.comparisonItem}>Data Export</Text>
             <View style={ds.comparisonIconBox}>
               <Ionicons name="close-circle" size={18} color={c.textMuted} />
             </View>
@@ -668,7 +660,7 @@ export default function PaywallScreen() {
 
         {/* Subscribe button */}
         <TouchableOpacity style={ds.subscribeButton} onPress={() => void handleSubscribe()} disabled={isLoadingPurchase}>
-          <Ionicons name="diamond" size={20} color={c.white} />
+          <Ionicons name="sparkles" size={20} color={brand.forest} />
           <Text style={ds.subscribeText}>{isLoadingPurchase ? 'Processing...' : t('paywall.subscribe')}</Text>
         </TouchableOpacity>
 

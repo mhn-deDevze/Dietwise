@@ -1,5 +1,9 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  View,
+  StyleSheet,
+} from 'react-native';
+import { Text } from './AppText';
 import { typography, spacing, useTheme } from '../theme';
 
 interface MacroBarProps {

@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  TextInput,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { Text, TextInput } from '../src/components/AppText';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -439,16 +438,16 @@ export default function FoodDetailScreen() {
                 onPress={() => setEditingId(food.id)}
               >
                 <View style={[styles.macroPill, { backgroundColor: colors.cardFat }]}>
-                  <Text style={[styles.macroPillValue, { color: colors.fat }]}>{food.fat}g</Text>
-                  <Text style={[styles.macroPillLabel, { color: colors.fat }]}>{t('home.fat')}</Text>
+                  <Text style={[styles.macroPillValue, { color: '#0E3B2E' }]}>{food.fat}g</Text>
+                  <Text style={[styles.macroPillLabel, { color: '#0E3B2E' }]}>{t('home.fat')}</Text>
                 </View>
                 <View style={[styles.macroPill, { backgroundColor: colors.cardProtein }]}>
-                  <Text style={[styles.macroPillValue, { color: colors.protein }]}>{food.protein}g</Text>
-                  <Text style={[styles.macroPillLabel, { color: colors.protein }]}>{t('home.protein')}</Text>
+                  <Text style={[styles.macroPillValue, { color: '#0E3B2E' }]}>{food.protein}g</Text>
+                  <Text style={[styles.macroPillLabel, { color: '#0E3B2E' }]}>{t('home.protein')}</Text>
                 </View>
                 <View style={[styles.macroPill, { backgroundColor: colors.cardCarbs }]}>
-                  <Text style={[styles.macroPillValue, { color: colors.carbs }]}>{food.carbs}g</Text>
-                  <Text style={[styles.macroPillLabel, { color: colors.carbs }]}>{t('home.carbs')}</Text>
+                  <Text style={[styles.macroPillValue, { color: '#0E3B2E' }]}>{food.carbs}g</Text>
+                  <Text style={[styles.macroPillLabel, { color: '#0E3B2E' }]}>{t('home.carbs')}</Text>
                 </View>
               </TouchableOpacity>
             )}
@@ -537,8 +536,7 @@ export default function FoodDetailScreen() {
           style={[
             styles.saveButton,
             {
-              backgroundColor: canSaveMeal ? colors.navPill : colors.textMuted + '60',
-              opacity: canSaveMeal ? 1 : 0.7,
+              backgroundColor: canSaveMeal ? colors.navPill : colors.surfaceLight,
             },
           ]}
           onPress={handleSaveMeal}
@@ -547,8 +545,8 @@ export default function FoodDetailScreen() {
           accessibilityState={{ disabled: !canSaveMeal }}
           accessibilityLabel={t('foodDetail.saveMeal')}
         >
-          <Ionicons name="checkmark" size={22} color={colors.navPillText} />
-          <Text style={[styles.saveButtonText, { color: colors.navPillText }]}>{t('foodDetail.saveMeal')}</Text>
+          <Ionicons name="checkmark" size={22} color={canSaveMeal ? colors.navPillText : colors.textMuted} />
+          <Text style={[styles.saveButtonText, { color: canSaveMeal ? colors.navPillText : colors.textMuted }]}>{t('foodDetail.saveMeal')}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -878,9 +876,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    paddingVertical: spacing.base,
-    borderRadius: spacing.cardRadius,
-    ...shadows.md,
+    height: 56,
+    borderRadius: 999,
   },
   saveButtonText: {
     ...typography.subtitle,

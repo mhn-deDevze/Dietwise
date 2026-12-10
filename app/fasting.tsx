@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Dimensions,
+} from 'react-native';
+import { Text } from '../src/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -132,7 +139,7 @@ export default function FastingScreen() {
     return days;
   }, [fastingHistory]);
 
-  const ringColor = '#A855F7'; // Deep purple per user request
+  const ringColor = '#A98BFF'; // Deep purple per user request
 
   return (
     <SafeAreaView style={[s.container, { backgroundColor: c.background }]}>
@@ -174,8 +181,7 @@ export default function FastingScreen() {
                  strokeDasharray={CIRCUMFERENCE}
                  strokeDashoffset={isFasting ? offset : CIRCUMFERENCE}
                  strokeLinecap="round"
-                 rotation="-90"
-                 origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
+                 transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
                />
              </Svg>
              
@@ -383,9 +389,10 @@ const s = StyleSheet.create({
   },
 
   mainActionBtn: {
-    backgroundColor: '#1C1C1E',
-    borderRadius: 20,
+    backgroundColor: '#0E3B2E',
+    borderRadius: 999,
     paddingVertical: 18,
+    paddingHorizontal: 32,
     alignItems: 'center',
     marginBottom: 24,
   },

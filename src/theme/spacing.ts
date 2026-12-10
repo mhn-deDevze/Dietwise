@@ -1,5 +1,5 @@
 /**
- * NutriSnap Spacing & Layout System
+ * Dietwise spacing and layout system
  */
 
 export const spacing = {
@@ -21,8 +21,8 @@ export const spacing = {
 
   // Card padding
   cardPadding: 16,
-  cardRadius: 16,
-  cardRadiusLg: 20,
+  cardRadius: 22,
+  cardRadiusLg: 28,
 
   // Component spacing
   sectionGap: 24,
@@ -35,9 +35,9 @@ export const borderRadius = {
   sm: 4,
   md: 8,
   lg: 12,
-  xl: 16,
-  '2xl': 20,
-  '3xl': 24,
+  xl: 18,
+  '2xl': 22,
+  '3xl': 28,
   full: 9999,
 } as const;
 

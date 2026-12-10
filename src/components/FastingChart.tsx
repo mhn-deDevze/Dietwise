@@ -1,5 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  View,
+  StyleSheet,
+} from 'react-native';
+import { Text } from './AppText';
 import Svg, { Rect, Line } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, spacing, shadows } from '../theme';
@@ -10,7 +14,7 @@ import { filterByDays } from '../utils/chartHelpers';
 const CHART_WIDTH = 280;
 const CHART_HEIGHT = 120;
 const PADDING = { top: 10, bottom: 20, left: 8, right: 8 };
-const BAR_COLOR = '#A855F7';          // Deep purple matching the fasting UI
+const BAR_COLOR = '#A98BFF';          // Deep purple matching the fasting UI
 const BAR_COLOR_LIGHT = 'rgba(168, 85, 247, 0.35)';
 
 /** Group entries by week, returning average duration & goal per week */

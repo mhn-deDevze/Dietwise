@@ -7,7 +7,20 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { colors, ThemeProvider, useTheme } from '../src/theme';
+import {
+  useFonts,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+} from '@expo-google-fonts/inter';
+import {
+  BricolageGrotesque_700Bold,
+  BricolageGrotesque_800ExtraBold,
+} from '@expo-google-fonts/bricolage-grotesque';
+import { brand, ThemeProvider, useTheme } from '../src/theme';
+import { Sage } from '../src/components/Sage';
 import { useStore } from '../src/store/useStore';
 import { onAuthChange } from '../src/services/auth';
 import { initRevenueCat, loginRevenueCat, logoutRevenueCat, syncRevenueCatState } from '../src/services/revenuecat';
@@ -31,6 +44,17 @@ function InnerLayout() {
 
 export default function RootLayout() {
   const isAuthLoading = useStore((s) => s.isAuthLoading);
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
+  });
+  // Never block the app on fonts: if loading fails, the system font is used.
+  const fontsReady = fontsLoaded || Boolean(fontError);
 
   useEffect(() => {
     initRevenueCat().catch(() => {});
@@ -78,17 +102,20 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (!isAuthLoading) {
+    if (!isAuthLoading && fontsReady) {
       SplashScreen.hideAsync().catch(() => {});
     }
-  }, [isAuthLoading]);
+  }, [isAuthLoading, fontsReady]);
 
-  if (isAuthLoading) {
+  if (isAuthLoading || !fontsReady) {
     return (
       <SafeAreaProvider>
         <View style={styles.loadingContainer}>
           <StatusBar style="light" />
-          <ActivityIndicator size="large" color={colors.primary} />
+          <View style={styles.loadingBadge}>
+            <Sage pose="wave" size={150} />
+          </View>
+          <ActivityIndicator size="small" color={brand.zest} style={{ marginTop: 28 }} />
         </View>
       </SafeAreaProvider>
     );
@@ -109,7 +136,15 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: brand.forest,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingBadge: {
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: brand.zest,
     alignItems: 'center',
     justifyContent: 'center',
   },

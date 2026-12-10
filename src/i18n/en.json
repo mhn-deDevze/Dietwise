@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "NutriSnap",
+    "appName": "Dietwise",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -127,7 +127,7 @@
     "custom": "Custom",
     "resetToRecommended": "Reset to Recommended",
     "logout": "Log Out",
-   "deleteAccount": "Delete Account"
+    "deleteAccount": "Delete Account"
   },
   "auth": {
     "login": "Log In",
@@ -154,7 +154,7 @@
     "passwordResetDesc": "Check your email for a password reset link"
   },
   "onboarding": {
-    "welcome": "Welcome to NutriSnap",
+    "welcome": "Welcome to Dietwise",
     "skip": "Skip",
     "calculateGoal": "Calculate My Goal",
     "genderTitle": "What's your gender?",
@@ -187,7 +187,7 @@
     "goal_gain_desc": "Calorie surplus for muscle gain"
   },
   "paywall": {
-    "title": "Unlock NutriSnap Pro",
+    "title": "Unlock Dietwise Premium",
     "subtitle": "Get the most out of your nutrition tracking",
     "free": "Free",
     "pro": "Pro",
@@ -218,6 +218,7 @@
     "privacy": "Privacy Policy",
     "scanLimitTitle": "Daily Scan Limit Reached",
     "scanLimitMessage": "Free users get 3 AI scans per day. Upgrade to Pro for unlimited scans!",
-    "upgradeToPro": "Upgrade to Pro"
+    "upgradeToPro": "Upgrade to Pro",
+    "bestValue": "Best value"
   }
 }

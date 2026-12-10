@@ -11,7 +11,8 @@ const zod_1 = require("zod");
 const scanTextSchema = zod_1.z.object({ text: zod_1.z.string().min(1).max(4000) });
 const scanImageSchema = zod_1.z.object({ imageBase64: zod_1.z.string().min(20).max(12_000_000) });
 const scanBarcodeSchema = zod_1.z.object({ barcode: zod_1.z.string().min(4).max(80) });
-const scanAudioSchema = zod_1.z.object({ audioBase64: zod_1.z.string().min(20).max(25_000_000) });
+// About 3 minutes of 128 kbps AAC, base64-encoded; the app stops recording at 60 seconds.
+const scanAudioSchema = zod_1.z.object({ audioBase64: zod_1.z.string().min(20).max(4_000_000) });
 const dailyInsightMealSchema = zod_1.z.object({
     type: zod_1.z.enum(["breakfast", "lunch", "dinner", "snacks"]),
     foods: zod_1.z
@@ -58,6 +59,17 @@ async function consumeCoinsForScan(uid) {
         });
         return { deducted: true, nutriCoins: currentCoins - AI_COST, isPremium, medicalConditions };
     });
+}
+/** Fails fast when a free user cannot pay for a scan, before any paid API call. */
+async function assertCanAffordScan(uid) {
+    const snap = await userRef(uid).get();
+    if (!snap.exists)
+        throw new https_1.HttpsError("not-found", "Profile not found");
+    const p = snap.data();
+    if (!Boolean(p.isPremium) && Number(p.nutriCoins || 0) < AI_COST) {
+        throw new https_1.HttpsError("failed-precondition", "INSUFFICIENT_COINS");
+    }
+    return p;
 }
 async function refundCoins(uid) {
     const ref = userRef(uid);
@@ -244,11 +256,12 @@ exports.aiScanAudio = (0, https_1.onCall)(aiAudioCallableOptions, async (req) =>
     const uid = (0, auth_1.requireAuthUid)(req.auth);
     (0, rateLimit_1.enforceRateLimit)(`${uid}::ai`);
     const body = (0, validation_1.parseBody)(scanAudioSchema, req.data);
+    // Check the balance before paying for transcription; coins are charged in runAiScan.
+    const profile = await assertCanAffordScan(uid);
     const transcript = await transcribeSpeech(apiKey, body.audioBase64);
     if (!transcript) {
         throw new https_1.HttpsError("invalid-argument", "Could not understand the recording. Try speaking more clearly or closer to the mic.");
     }
-    const profile = (await userRef(uid).get()).data();
     const conditions = Array.isArray(profile?.medicalConditions) ? profile.medicalConditions : [];
     return runAiScan(uid, apiKey, [
         { role: "system", content: promptBase(conditions) },

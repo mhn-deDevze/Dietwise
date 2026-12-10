@@ -1,21 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   Alert,
 } from 'react-native';
+import { Text, TextInput } from '../src/components/AppText';
+import { Sage } from '../src/components/Sage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { safeGoBack } from '../src/utils/navigation';
-import { colors, typography, spacing, shadows } from '../src/theme';
+import { colors, typography, spacing, shadows, brand } from '../src/theme';
 import { Button } from '../src/components';
 import { useStore } from '../src/store/useStore';
 import {
@@ -180,7 +180,7 @@ export default function SignUpScreen() {
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.logoContainer}>
-              <Ionicons name="leaf" size={36} color={colors.primary} />
+              <Sage pose="wave" size={88} decorative />
             </View>
             <Text style={styles.title}>{t('auth.signUp')}</Text>
             <Text style={styles.subtitle}>Start your nutrition journey</Text>
@@ -339,13 +339,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   logoContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 22,
-    backgroundColor: colors.primary + '15',
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    backgroundColor: brand.zest,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.base,
+    marginBottom: 16,
   },
   title: {
     ...typography.heading1,

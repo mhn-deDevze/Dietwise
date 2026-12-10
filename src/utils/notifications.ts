@@ -66,7 +66,7 @@ export async function scheduleReminders(settings: ReminderSettings): Promise<voi
         await N.scheduleNotificationAsync({
           content: {
             title: `🍽 Time for ${name}!`,
-            body: `Don't forget to log your ${name.toLowerCase()} in NutriSnap.`,
+            body: `Don't forget to log your ${name.toLowerCase()} in Dietwise.`,
           },
           trigger: {
             type: N.SchedulableTriggerInputTypes?.DAILY ?? 'daily',

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "NutriSnap",
+    "name": "Dietwise",
     "slug": "nutrisnap",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0D0D0D"
+      "backgroundColor": "#0E3B2E"
     },
     "ios": {
       "supportsTablet": true,
@@ -18,7 +18,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0D0D0D",
+        "backgroundColor": "#D4F25A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -34,7 +34,35 @@
       "expo-localization",
       "expo-font",
       "expo-splash-screen",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Dietwise uses the camera to photograph your meals and scan food barcodes so it can estimate calories and nutrients.",
+          "microphonePermission": "Dietwise uses the microphone when you describe a meal by voice, so it can log the food for you.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Dietwise lets you choose a meal photo from your library so it can estimate calories and nutrients.",
+          "cameraPermission": "Dietwise uses the camera to photograph your meals so it can estimate calories and nutrients.",
+          "microphonePermission": "Dietwise uses the microphone when you describe a meal by voice, so it can log the food for you."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Dietwise uses the microphone when you describe a meal by voice, so it can log the food for you."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0E3B2E"
+        }
+      ]
     ],
     "extra": {
       "apiUrl": "http://127.0.0.1:3000",

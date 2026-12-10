@@ -1,18 +1,17 @@
 import React, { useState, useMemo } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Pressable,
   Modal,
-  TextInput,
   Platform,
   Alert,
   Image,
   KeyboardAvoidingView,
 } from 'react-native';
+import { Text, TextInput } from '../../src/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -195,13 +194,13 @@ export default function ProfileScreen() {
       if (Platform.OS === 'web') {
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         if (action === 'share' && navigator.canShare) {
-          const file = new File([blob], 'NutriSnap_History.csv', { type: 'text/csv' });
+          const file = new File([blob], 'Dietwise_History.csv', { type: 'text/csv' });
           if (navigator.canShare({ files: [file] })) {
             try {
               await navigator.share({
                 files: [file],
-                title: 'NutriSnap History',
-                text: 'My nutrition history from NutriSnap',
+                title: 'Dietwise History',
+                text: 'My nutrition history from Dietwise',
               });
               return;
             } catch (e) {
@@ -215,7 +214,7 @@ export default function ProfileScreen() {
         const link = document.createElement('a');
         const url = URL.createObjectURL(blob);
         link.setAttribute('href', url);
-        link.setAttribute('download', 'NutriSnap_History.csv');
+        link.setAttribute('download', 'Dietwise_History.csv');
         link.style.visibility = 'hidden';
         document.body.appendChild(link);
         link.click();
@@ -224,14 +223,14 @@ export default function ProfileScreen() {
         if (action === 'save' && Platform.OS === 'android') {
           const permissions = await (FileSystem as any).StorageAccessFramework.requestDirectoryPermissionsAsync();
           if (permissions.granted) {
-            const newUri = await (FileSystem as any).StorageAccessFramework.createFileAsync(permissions.directoryUri, 'NutriSnap_History.csv', 'text/csv');
+            const newUri = await (FileSystem as any).StorageAccessFramework.createFileAsync(permissions.directoryUri, 'Dietwise_History.csv', 'text/csv');
             await (FileSystem as any).writeAsStringAsync(newUri, csv, { encoding: 'utf8' });
             alert(t('profile.exportSuccess', { defaultValue: 'Export successful!' }));
           }
         } else {
           // Default iOS/Android Share or iOS Save (iOS Save goes through Share Sheet naturally)
           const documentDirectory = (FileSystem as any).documentDirectory;
-          const filepath = `${documentDirectory}NutriSnap_History.csv`;
+          const filepath = `${documentDirectory}Dietwise_History.csv`;
           await (FileSystem as any).writeAsStringAsync(filepath, csv, { encoding: 'utf8' });
           
           const shareTitle = action === 'save' ? t('profile.saveToDevice', { defaultValue: 'Save to Device' }) : t('profile.shareCsv', { defaultValue: 'Share CSV' });
@@ -677,7 +676,7 @@ export default function ProfileScreen() {
     {
       title: t('profile.subscription'),
       items: [
-        { icon: 'diamond-outline', label: profile.isPremium ? t('profile.premium') : t('profile.free'), value: profile.isPremium ? '' : t('profile.upgradeToPremium'), onPress: () => router.push('/paywall'), accent: true, premiumColor: '#A855F7' },
+        { icon: 'diamond-outline', label: profile.isPremium ? t('profile.premium') : t('profile.free'), value: profile.isPremium ? '' : t('profile.upgradeToPremium'), onPress: () => router.push('/paywall'), accent: true, premiumColor: '#A98BFF' },
       ],
     },
   ];
@@ -721,8 +720,8 @@ export default function ProfileScreen() {
     iapScrollView: { marginTop: spacing.md, overflow: 'visible' as const },
     iapScrollContainer: { gap: spacing.sm, paddingHorizontal: 2 },
     iapCard: { backgroundColor: c.surfaceElevated, borderRadius: spacing.cardRadius, padding: spacing.md, width: 140, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,215,0,0.15)', ...shadows.md },
-    iapCardPro: { backgroundColor: 'rgba(255,149,0,0.05)', borderColor: '#FF9500' },
-    iapBadge: { position: 'absolute', top: -10, backgroundColor: '#FF9500', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
+    iapCardPro: { backgroundColor: 'rgba(255,149,0,0.05)', borderColor: '#FF7A45' },
+    iapBadge: { position: 'absolute', top: -10, backgroundColor: '#FF7A45', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
     iapBadgeText: { color: '#FFF', fontSize: 10, fontWeight: 'bold' },
     iapTitle: { ...typography.bodySmall, color: c.textSecondary, marginBottom: 8, fontWeight: '700' as const },
     iapAmount: { fontSize: 22, fontWeight: '900' as const, color: c.textPrimary, marginVertical: 4 },

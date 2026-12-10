@@ -1,5 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  View,
+  StyleSheet,
+} from 'react-native';
+import { Text } from './AppText';
 import Svg, { Rect, Line } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, spacing, shadows } from '../theme';

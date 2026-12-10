@@ -1,11 +1,21 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Alert, Image } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Dimensions,
+  Alert,
+  Image,
+} from 'react-native';
+import { Text } from '../src/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { safeGoBack } from '../src/utils/navigation';
 import Svg, { Path, Circle } from 'react-native-svg';
-import { useTheme, typography, spacing, shadows } from '../src/theme';
+import { useTheme, typography, spacing, shadows, brand, fonts } from '../src/theme';
+import { Sage } from '../src/components/Sage';
 import { useStore } from '../src/store/useStore';
 import WaterLimitModal from '../src/components/WaterLimitModal';
 import BigBottleIcon from '../src/components/BigBottleIcon';
@@ -57,7 +67,7 @@ export default function WaterScreen() {
   };
 
   return (
-    <SafeAreaView style={[s.container, { backgroundColor: c.background }]}>
+    <SafeAreaView style={[s.container, { backgroundColor: brand.sky }]}>
       <View style={s.header}>
         <TouchableOpacity
           style={s.backBtn}
@@ -65,34 +75,30 @@ export default function WaterScreen() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="chevron-back" size={24} color={c.textPrimary} />
+          <Ionicons name="chevron-back" size={22} color={brand.oat} />
         </TouchableOpacity>
-        <Text style={[s.headerTitle, { color: c.textPrimary }]}>Hydration Tracker & Logger</Text>
+        <Text style={[s.headerTitle, { color: brand.forest }]}>Water</Text>
+        <Text style={s.goalText}>Goal {goalL} L</Text>
       </View>
 
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         
-        {/* Wave Hero Card */}
-        <View style={[s.heroCard, { backgroundColor: c.surface }]}>
-          <View style={StyleSheet.absoluteFill}>
-            <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: `${percentage}%`, backgroundColor: '#1DA1F2' }}>
-            <View style={{ position: 'absolute', top: -45, left: 0, right: 0, height: 45 }}>
-                <Svg height="45" width="100%" viewBox="0 0 1440 120" preserveAspectRatio="none">
-                  {/* Back Wave: Extreme high peak on left, deep valley on right, slight peek at far right edge */}
-                  <Path fill="#8BD2F9" d="M 0,90 C 250,10 400,10 650,60 C 900,110 1050,110 1300,60 C 1350,50 1400,40 1440,40 L 1440,120 L 0,120 Z" />
-                  {/* Front Wave: Deep valley on left, extreme high peak on right, dips back down on edge */}
-                  <Path fill="#1DA1F2" d="M 0,40 C 250,110 450,110 700,60 C 950,10 1150,10 1440,70 L 1440,120 L 0,120 Z" />
-                </Svg>
-              </View>
-            </View>
-          </View>
-
-          <View style={s.heroContent}>
-            <Text style={[s.heroVal, { color: percentage > 40 ? '#FFF' : c.textPrimary }]}>{currentL}L / {goalL}L</Text>
-            <Text style={[s.heroSub, { color: percentage > 40 ? 'rgba(255,255,255,0.8)' : c.textSecondary }]}>{Math.round(percentage)}% Hydrated</Text>
-          </View>
+        {/* Hero: amount, what is left, Sage and the bottle */}
+        <View style={s.heroText}>
+          <Text style={s.heroBig}>{currentL} L</Text>
+          <Text style={s.heroLeft}>
+            {waterIntake >= waterGoal
+              ? 'Goal reached. Nicely done.'
+              : `${((waterGoal - waterIntake) / 1000).toFixed(1)} L to go`}
+          </Text>
         </View>
-
+        <View style={s.heroStage}>
+          <View style={s.bottle} accessibilityRole="image" accessibilityLabel={`Water bottle ${Math.round(percentage)} percent full`}>
+            <View style={[s.bottleFill, { height: `${percentage}%` }]} />
+            <Text style={[s.bottlePct, { color: percentage > 55 ? brand.zest : brand.forest }]}>{Math.round(percentage)}%</Text>
+          </View>
+          <Sage pose="sip" size={150} decorative />
+        </View>
 
         <View style={s.quickGrid}>
           {QUICK_ADD.map((q, i) => {
@@ -100,7 +106,7 @@ export default function WaterScreen() {
             // User wanted rings that are lime green (#B3E021) per the screenshot for these grid items?
             // Actually the prompt said "use vibrant green". Let's use #B3E021
             return (
-              <View key={i} style={[s.quickCard, { backgroundColor: c.surface }]}>
+              <View key={i} style={[s.quickCard, { backgroundColor: brand.oat }]}>
                 <View style={[s.iconBox, { borderColor: c.border, backgroundColor: '#FFF', overflow: 'hidden' }]}>
                   <Image source={q.image} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
                 </View>
@@ -118,14 +124,14 @@ export default function WaterScreen() {
           })}
         </View>
 
-        <View style={[s.chartCard, { backgroundColor: c.surface }]}>
+        <View style={[s.chartCard, { backgroundColor: brand.oat }]}>
           <View style={s.chartHeader}>
             <View>
               <Text style={[s.chartTitle, { color: c.textPrimary }]}>Hydration History</Text>
               <Text style={[s.chartSub, { color: c.textSecondary }]}>Last 7 Days</Text>
             </View>
             <View style={s.legendRow}>
-              <View style={[s.legendDot, { backgroundColor: '#3498DB' }]} />
+              <View style={[s.legendDot, { backgroundColor: brand.forest }]} />
               <Text style={[s.legendText, { color: c.textPrimary }]}>Daily Intake</Text>
             </View>
           </View>
@@ -137,7 +143,7 @@ export default function WaterScreen() {
                return (
                  <View key={i} style={s.barCol}>
                    <Text style={[s.barNum, { color: c.textSecondary }]}>{d.val.toFixed(1)}L</Text>
-                   <View style={[s.barFill, { height: `${height}%`, backgroundColor: '#3498DB' }]} />
+                   <View style={[s.barFill, { height: `${height}%`, backgroundColor: brand.forest }]} />
                    <Text style={[s.barX, { color: c.textSecondary }]}>{d.label[0]}</Text>
                  </View>
                );
@@ -161,18 +167,38 @@ const s = StyleSheet.create({
     paddingBottom: 20,
   },
   backBtn: {
-    width: 40, height: 40,
-    borderRadius: 20,
-    backgroundColor: '#FFF',
+    width: 44, height: 44,
+    borderRadius: 22,
+    backgroundColor: brand.forest,
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadows.sm,
     marginRight: 16,
   },
   headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
+    flex: 1,
+    fontFamily: fonts.display,
+    fontSize: 22,
   },
+  goalText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: brand.forest,
+  },
+  heroText: { gap: 4, marginBottom: 8 },
+  heroBig: { fontFamily: fonts.display, fontSize: 64, lineHeight: 68, letterSpacing: -2, color: brand.forest },
+  heroLeft: { fontSize: 16, fontWeight: '600', color: brand.forest },
+  heroStage: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 8, height: 250, marginBottom: 16 },
+  bottle: {
+    width: 120,
+    height: 230,
+    borderRadius: 36,
+    backgroundColor: brand.oat,
+    overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  bottleFill: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: brand.forest },
+  bottlePct: { fontFamily: fonts.display, fontSize: 28, color: brand.zest },
   content: {
     paddingHorizontal: 24,
     paddingBottom: 40,
@@ -213,7 +239,7 @@ const s = StyleSheet.create({
     fontWeight: '500',
   },
   mainAddBtn: {
-    backgroundColor: '#1C1C1E',
+    backgroundColor: '#0E3B2E',
     borderRadius: 20,
     paddingVertical: 18,
     alignItems: 'center',
@@ -250,13 +276,13 @@ const s = StyleSheet.create({
     marginBottom: 10,
   },
   quickAddBtn: {
-    backgroundColor: '#1C1C1E',
+    backgroundColor: brand.forest,
     paddingVertical: 8,
     paddingHorizontal: 20,
-    borderRadius: 12,
+    borderRadius: 999,
   },
   quickAddBtnText: {
-    color: '#FFF',
+    color: brand.zest,
     fontSize: 12,
     fontWeight: 'bold',
   },

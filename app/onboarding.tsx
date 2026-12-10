@@ -1,14 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
-  TextInput,
   ScrollView,
   Dimensions,
   Image,
 } from 'react-native';
+import { Text, TextInput } from '../src/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -415,10 +414,12 @@ export default function OnboardingScreen() {
       borderRadius: 28,
       alignItems: 'center',
       justifyContent: 'center',
-      ...shadows.md,
     },
     primaryBtnDisabled: {
-      backgroundColor: c.surfaceElevated,
+      backgroundColor: c.surfaceLight,
+    },
+    primaryBtnTextDisabled: {
+      color: c.textMuted,
     },
     primaryBtnText: {
       fontSize: 18,
@@ -429,14 +430,14 @@ export default function OnboardingScreen() {
 
   // ─── Step 1: Goal ─────────────────────────────────────
   const goalOptions: { key: FitnessGoal; title: string; subtitle: string; emoji: React.ReactNode; color: string }[] = [
-    { key: 'lose', title: 'Lose Weight', subtitle: 'Burn fat & lean down', emoji: <Image source={require('../assets/loseWeight.png')} style={{width: 40, height: 40, resizeMode: 'contain'}} />, color: '#FF9500' },
+    { key: 'lose', title: 'Lose Weight', subtitle: 'Burn fat & lean down', emoji: <Image source={require('../assets/loseWeight.png')} style={{width: 40, height: 40, resizeMode: 'contain'}} />, color: '#FF7A45' },
     { key: 'maintain', title: 'Maintain Weight', subtitle: 'Stay healthy & fit', emoji: <Image source={require('../assets/maintainWeight.png')} style={{width: 40, height: 40, resizeMode: 'contain'}} />, color: '#34C759' },
     { key: 'gain', title: 'Gain Muscle', subtitle: 'Build strength & mass', emoji: <Image source={require('../assets/gainMuscle.png')} style={{width: 40, height: 40, resizeMode: 'contain'}} />, color: '#007AFF' },
   ];
 
   const renderGoalStep = () => (
     <View style={s.stepContent}>
-      <Text style={s.stepHeadline}>What brings you to NutriSnap?</Text>
+      <Text style={s.stepHeadline}>What brings you to Dietwise?</Text>
       <Text style={s.stepSub}>We'll personalize your plan based on your primary goal.</Text>
       
       <View style={s.verticalList}>
@@ -667,7 +668,7 @@ export default function OnboardingScreen() {
           disabled={!canProceed()}
           activeOpacity={0.8}
         >
-          <Text style={s.primaryBtnText}>
+          <Text style={[s.primaryBtnText, !canProceed() && s.primaryBtnTextDisabled]}>
             {step === TOTAL_STEPS - 1 ? "Finish & Build Plan" : "Continue"}
           </Text>
         </TouchableOpacity>

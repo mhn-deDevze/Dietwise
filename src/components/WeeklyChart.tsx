@@ -1,5 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  View,
+  StyleSheet,
+} from 'react-native';
+import { Text } from './AppText';
 import { useTheme, spacing, shadows } from '../theme';
 import { useStore } from '../store/useStore';
 import { formatCalories } from '../utils/calories';

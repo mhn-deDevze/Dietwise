@@ -131,6 +131,15 @@ export async function analyzeMealBarcode(barcode: string, isPremium = false): Pr
   }
 }
 
+function audioMimeFromUri(uri: string): string {
+  const ext = uri.split('?')[0].split('.').pop()?.toLowerCase() || '';
+  if (ext === 'webm') return 'audio/webm';
+  if (ext === 'wav') return 'audio/wav';
+  if (ext === 'caf') return 'audio/x-caf';
+  if (ext === 'mp3') return 'audio/mpeg';
+  return 'audio/m4a';
+}
+
 export async function transcribeAndAnalyzeAudio(audioUri: string, isPremium = false): Promise<AIMealResult> {
   if (USE_MOCK) return mockAnalysis();
   if (!isPremium) {
@@ -140,13 +149,14 @@ export async function transcribeAndAnalyzeAudio(audioUri: string, isPremium = fa
       throw new AIError('TOO_MANY_REQUESTS', 'Please wait a moment before analyzing again.');
     }
   }
+  const mime = audioMimeFromUri(audioUri);
   let audioBase64: string;
   if (audioUri.startsWith('data:')) audioBase64 = audioUri;
   else if (audioUri.startsWith('file://') || audioUri.startsWith('/') || audioUri.startsWith('content://')) {
     const raw = await FileSystem.readAsStringAsync(audioUri, { encoding: 'base64' });
-    audioBase64 = `data:audio/m4a;base64,${raw}`;
+    audioBase64 = `data:${mime};base64,${raw}`;
   } else {
-    audioBase64 = `data:audio/m4a;base64,${audioUri}`;
+    audioBase64 = `data:${mime};base64,${audioUri}`;
   }
   try {
     const out = await callFn<

@@ -6,7 +6,7 @@ export default function Index() {
   const isOnboarded = useStore((s) => s.profile.isOnboarded);
 
   if (!isAuthenticated) {
-    return <Redirect href="/login" />;
+    return <Redirect href="/welcome" />;
   }
 
   if (!isOnboarded) {

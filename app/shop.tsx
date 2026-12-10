@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -9,6 +8,7 @@ import {
   Platform,
   Image,
 } from 'react-native';
+import { Text } from '../src/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -27,7 +27,7 @@ import {
 
 // ── Streak Tier Color Map ────────────────────────────────
 const TIER_COLORS: Record<string, { bg: string; border: string; glow: string }> = {
-  ember:   { bg: '#FF950015', border: '#FF950040', glow: '#FF9500' },
+  ember:   { bg: '#FF7A4515', border: '#FF7A4540', glow: '#FF7A45' },
   bronze:  { bg: '#CD7F3215', border: '#CD7F3240', glow: '#CD7F32' },
   silver:  { bg: '#C0C0C015', border: '#C0C0C040', glow: '#C0C0C0' },
   gold:    { bg: '#FFD70015', border: '#FFD70040', glow: '#FFD700' },
@@ -381,13 +381,13 @@ export default function ShopScreen() {
       position: 'relative',
     },
     iapCardHighlight: {
-      borderColor: '#FF9500',
+      borderColor: '#FF7A45',
       borderWidth: 2,
     },
     iapBadge: {
       position: 'absolute',
       top: -10,
-      backgroundColor: '#FF9500',
+      backgroundColor: '#FF7A45',
       paddingHorizontal: 8,
       paddingVertical: 3,
       borderRadius: 8,
@@ -467,8 +467,8 @@ export default function ShopScreen() {
       padding: spacing.lg,
       alignItems: 'center',
       borderWidth: 1.5,
-      borderColor: '#A855F7' + '60',
-      backgroundColor: '#A855F7' + '10',
+      borderColor: '#A98BFF' + '60',
+      backgroundColor: '#A98BFF' + '10',
       marginTop: spacing.lg,
     },
     premiumTitle: {
@@ -483,7 +483,7 @@ export default function ShopScreen() {
       marginBottom: spacing.md,
     },
     premiumButton: {
-      backgroundColor: '#A855F7',
+      backgroundColor: '#A98BFF',
       paddingHorizontal: 24,
       paddingVertical: 12,
       borderRadius: 14,
@@ -663,7 +663,7 @@ export default function ShopScreen() {
               <Text style={{ fontSize: 28, marginBottom: 8 }}>💎</Text>
               <Text style={ds.premiumTitle}>Unlimited AI Scans</Text>
               <Text style={ds.premiumDesc}>
-                Skip the coin cost per scan. Upgrade to NutriSnap Pro and scan unlimited meals every day.
+                Skip the coin cost per scan. Upgrade to Dietwise Premium and scan unlimited meals every day.
               </Text>
               <TouchableOpacity style={ds.premiumButton} onPress={() => router.push('/paywall')}>
                 <Text style={ds.premiumButtonText}>Upgrade to Pro</Text>

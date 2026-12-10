@@ -735,7 +735,7 @@ export const useStore = create<AppState>()(
       const { streakDays, profile } = get();
       const tier = profile.streakTier || 'ember';
       const tiers: Record<string, { color: string; emoji: string; icon: any; nextTier: string; threshold: number; nextThreshold: number; dailyRate: number }> = {
-        ember: { color: '#FF9500', emoji: 'ðŸ”¥', icon: require('../../assets/ember.png'), nextTier: 'Bronze', threshold: 0, nextThreshold: 7, dailyRate: 1 },
+        ember: { color: '#FF7A45', emoji: 'ðŸ”¥', icon: require('../../assets/ember.png'), nextTier: 'Bronze', threshold: 0, nextThreshold: 7, dailyRate: 1 },
         bronze: { color: '#CD7F32', emoji: 'ðŸ¥‰', icon: require('../../assets/bronze-medal.png'), nextTier: 'Silver', threshold: 7, nextThreshold: 14, dailyRate: 2 },
         silver: { color: '#C0C0C0', emoji: 'ðŸ¥ˆ', icon: require('../../assets/silver-medal.png'), nextTier: 'Gold', threshold: 14, nextThreshold: 30, dailyRate: 2 },
         gold: { color: '#FFD700', emoji: 'ðŸ¥‡', icon: require('../../assets/gold-medal.png'), nextTier: 'Diamond', threshold: 30, nextThreshold: 100, dailyRate: 3 },

@@ -1,6 +1,6 @@
 /**
- * NutriSnap Color Palettes
- * Dark (default) + Light theme
+ * Dietwise colour palettes
+ * Light (Oat, default) + Dark (Forest)
  */
 
 export type ThemeMode = 'dark' | 'light';
@@ -47,100 +47,110 @@ export interface AppColors {
   transparent: string;
 }
 
+// ─── Brand palette (Dietwise: solid colour, no gradients) ─────────
+
+export const brand = {
+  forest: '#0E3B2E',
+  forestSoft: '#1F5544',
+  forestMuted: '#3D5C51',
+  mist: '#C9DDD3',
+  oat: '#F5F1E8',
+  oatDeep: '#ECE6D8',
+  zest: '#D4F25A',
+  leaf: '#34C77B',
+  leafLight: '#6FDCA0',
+  tangerine: '#FF7A45',
+  sky: '#5AB8FF',
+  lilac: '#A98BFF',
+  sun: '#FFC93D',
+  coral: '#FF8266',
+  blueberry: '#8C98FF',
+} as const;
+
 // ─── Shared tokens ───────────────────────────────────
 
 const shared = {
-  success: '#00D68F',
-  warning: '#FFB800',
-  error: '#FF4757',
-  info: '#3498DB',
+  success: brand.leaf,
+  warning: brand.sun,
+  error: '#E5484D',
+  info: brand.sky,
   white: '#FFFFFF',
   black: '#000000',
   transparent: 'transparent',
 };
 
-// ─── Dark palette ────────────────────────────────────
+// ─── Dark palette (Forest night) ─────────────────────
 
 export const darkColors: AppColors = {
   ...shared,
-  primary: '#E8956D',
-  primaryLight: '#F0AA85',
-  primaryDark: '#C97A52',
-  secondary: '#6C5CE7',
-  secondaryLight: '#8B7EEE',
-  secondaryDark: '#5A4BD1',
-  background: '#0D0D0D',
-  surface: '#1A1A2E',
-  surfaceLight: '#222240',
-  surfaceElevated: '#2A2A4A',
-  textPrimary: '#FFFFFF',
-  textSecondary: '#A0A0B8',
-  textMuted: '#6B6B80',
-  textInverse: '#0D0D0D',
-  // Macros
-  protein: '#F4B26A',
-  carbs: '#A8C4D4',
-  fat: '#F28B82',
-  cardFat: '#3D2020',
-  cardProtein: '#3D2D10',
-  cardCarbs: '#1A2A30',
-  // Nav pill
-  navPill: '#FFFFFF',
-  navPillText: '#0D0D0D',
-  // Gradients
-  gradientPrimary: ['#F2C5B5', '#E8AA94'] as const,
-  gradientSecondary: ['#6C5CE7', '#A855F7'] as const,
-  gradientCalorie: ['#F28B82', '#F4B26A'] as const,
-  gradientBackground: ['#1A1A2E', '#0D0D0D'] as const,
-  border: '#2A2A4A',
-  borderLight: '#3A3A5A',
-  overlay: 'rgba(0, 0, 0, 0.6)',
+  primary: brand.zest,
+  primaryLight: '#E2F78A',
+  primaryDark: '#B8D63A',
+  secondary: brand.tangerine,
+  secondaryLight: '#FF9A70',
+  secondaryDark: '#E0612E',
+  background: '#0A2A21',
+  surface: brand.forest,
+  surfaceLight: brand.forestSoft,
+  surfaceElevated: '#174A3A',
+  textPrimary: brand.oat,
+  textSecondary: brand.mist,
+  textMuted: '#9DB8AC',
+  textInverse: brand.forest,
+  protein: brand.coral,
+  carbs: brand.sun,
+  fat: brand.blueberry,
+  cardFat: brand.blueberry,
+  cardProtein: brand.coral,
+  cardCarbs: brand.sun,
+  navPill: brand.zest,
+  navPillText: brand.forest,
+  // Solid fills kept in gradient shape so existing gradient components render flat
+  gradientPrimary: [brand.zest, brand.zest] as const,
+  gradientSecondary: [brand.tangerine, brand.tangerine] as const,
+  gradientCalorie: [brand.zest, brand.zest] as const,
+  gradientBackground: ['#0A2A21', '#0A2A21'] as const,
+  border: brand.forestSoft,
+  borderLight: '#174A3A',
+  overlay: 'rgba(5, 20, 15, 0.6)',
 };
 
-// ─── Light palette (warm pastel — reference image) ───
+// ─── Light palette (Oat day, default) ────────────────
 
 export const lightColors: AppColors = {
   ...shared,
-  // Brand — Emerald Green
-  primary: '#10B981',
-  primaryLight: '#34D399',
-  primaryDark: '#059669',
-  secondary: '#FF9500', // Fire red/orange for streak etc
-  secondaryLight: '#FFB84D',
-  secondaryDark: '#CC7700',
-  // Surfaces — pure white / light gray
-  background: '#F5F5F7',
+  primary: brand.forest,
+  primaryLight: brand.leaf,
+  primaryDark: '#082219',
+  secondary: brand.tangerine,
+  secondaryLight: '#FF9A70',
+  secondaryDark: '#E0612E',
+  background: brand.oat,
   surface: '#FFFFFF',
-  surfaceLight: '#F9F9FB',
+  surfaceLight: brand.oatDeep,
   surfaceElevated: '#FFFFFF',
-  // Text
-  textPrimary: '#111111',
-  textSecondary: '#666666',
-  textMuted: '#999999',
-  textInverse: '#FFFFFF',
-  // Macros — Green, Blue, Yellow
-  fat: '#FFCC00',
-  protein: '#34C759',
-  carbs: '#007AFF',
-  // Macro card backgrounds
-  cardFat: '#FFFFFF',
-  cardProtein: '#FFFFFF',
-  cardCarbs: '#FFFFFF',
-  // Nav pill — kept original black/white per user request
-  navPill: '#2B2B2B',
-  navPillText: '#FFFFFF',
-  // Gradients
-  gradientPrimary: ['#34D399', '#10B981'] as const,
-  gradientSecondary: ['#FFB84D', '#FF9500'] as const,
-  gradientCalorie: ['#10B981', '#059669'] as const,
-  gradientBackground: ['#F5F5F7', '#F5F5F7'] as const,
-  // Borders
-  border: '#E5E5EA',
-  borderLight: '#F0F0F0',
-  overlay: 'rgba(0, 0, 0, 0.4)',
+  textPrimary: brand.forest,
+  textSecondary: brand.forestMuted,
+  textMuted: '#5E786E',
+  textInverse: brand.oat,
+  protein: brand.coral,
+  carbs: brand.sun,
+  fat: brand.blueberry,
+  cardFat: brand.blueberry,
+  cardProtein: brand.coral,
+  cardCarbs: brand.sun,
+  navPill: brand.forest,
+  navPillText: brand.zest,
+  gradientPrimary: [brand.forest, brand.forest] as const,
+  gradientSecondary: [brand.tangerine, brand.tangerine] as const,
+  gradientCalorie: [brand.leaf, brand.leaf] as const,
+  gradientBackground: [brand.oat, brand.oat] as const,
+  border: brand.oatDeep,
+  borderLight: '#F0EBDF',
+  overlay: 'rgba(14, 59, 46, 0.45)',
 };
 
-// Backward-compatible default export (light mode as primary for redesign)
+// Backward-compatible default export (light mode is the default)
 export const colors = lightColors;
 
 export type ColorKey = keyof AppColors;

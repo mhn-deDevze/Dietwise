@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
 import { useTheme, shadows } from '../theme';
@@ -56,7 +61,7 @@ export default function FastingTimer() {
   const elapsedString = isFasting ? `${elapsedHours}h Fast` : '0h Fast';
 
   // Purple per user request
-  const ringColor = '#A855F7';
+  const ringColor = '#A98BFF';
 
   return (
     <View style={[s.card, { backgroundColor: c.surface }]}>

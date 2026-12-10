@@ -12,3 +12,5 @@ export { default as AiInsights } from './AiInsights';
 export { default as FastingTimer } from './FastingTimer';
 export { default as FastingChart } from './FastingChart';
 export { default as TimeRangePills } from './TimeRangePills';
+export { Sage } from './Sage';
+export type { SagePose } from './Sage';

@@ -9,7 +9,8 @@ import { z } from "zod";
 const scanTextSchema = z.object({ text: z.string().min(1).max(4000) });
 const scanImageSchema = z.object({ imageBase64: z.string().min(20).max(12_000_000) });
 const scanBarcodeSchema = z.object({ barcode: z.string().min(4).max(80) });
-const scanAudioSchema = z.object({ audioBase64: z.string().min(20).max(25_000_000) });
+// About 3 minutes of 128 kbps AAC, base64-encoded; the app stops recording at 60 seconds.
+const scanAudioSchema = z.object({ audioBase64: z.string().min(20).max(4_000_000) });
 
 const dailyInsightMealSchema = z.object({
   type: z.enum(["breakfast", "lunch", "dinner", "snacks"]),
@@ -66,6 +67,17 @@ async function consumeCoinsForScan(uid: string): Promise<{ deducted: boolean; nu
 
     return { deducted: true, nutriCoins: currentCoins - AI_COST, isPremium, medicalConditions };
   });
+}
+
+/** Fails fast when a free user cannot pay for a scan, before any paid API call. */
+async function assertCanAffordScan(uid: string): Promise<Record<string, unknown>> {
+  const snap = await userRef(uid).get();
+  if (!snap.exists) throw new HttpsError("not-found", "Profile not found");
+  const p = snap.data() as Record<string, unknown>;
+  if (!Boolean(p.isPremium) && Number(p.nutriCoins || 0) < AI_COST) {
+    throw new HttpsError("failed-precondition", "INSUFFICIENT_COINS");
+  }
+  return p;
 }
 
 async function refundCoins(uid: string): Promise<void> {
@@ -252,11 +264,12 @@ export const aiScanAudio = onCall(aiAudioCallableOptions, async (req) => {
   const uid = requireAuthUid(req.auth);
   enforceRateLimit(`${uid}::ai`);
   const body = parseBody(scanAudioSchema, req.data);
+  // Check the balance before paying for transcription; coins are charged in runAiScan.
+  const profile = await assertCanAffordScan(uid);
   const transcript = await transcribeSpeech(apiKey, body.audioBase64);
   if (!transcript) {
     throw new HttpsError("invalid-argument", "Could not understand the recording. Try speaking more clearly or closer to the mic.");
   }
-  const profile = (await userRef(uid).get()).data() as Record<string, unknown> | undefined;
   const conditions = Array.isArray(profile?.medicalConditions) ? (profile!.medicalConditions as string[]) : [];
   return runAiScan(uid, apiKey, [
     { role: "system", content: promptBase(conditions) },
