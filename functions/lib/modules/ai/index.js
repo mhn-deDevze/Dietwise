@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.generateDailyInsight = exports.aiScanAudio = exports.aiScanBarcode = exports.aiScanImage = exports.aiScanText = void 0;
+exports.foodFromOpenFoodFacts = foodFromOpenFoodFacts;
 const https_1 = require("firebase-functions/v2/https");
 const params_1 = require("firebase-functions/params");
 const auth_1 = require("../../common/auth");
@@ -10,7 +11,7 @@ const rateLimit_1 = require("../../common/rateLimit");
 const zod_1 = require("zod");
 const scanTextSchema = zod_1.z.object({ text: zod_1.z.string().min(1).max(4000) });
 const scanImageSchema = zod_1.z.object({ imageBase64: zod_1.z.string().min(20).max(12_000_000) });
-const scanBarcodeSchema = zod_1.z.object({ barcode: zod_1.z.string().min(4).max(80) });
+const scanBarcodeSchema = zod_1.z.object({ barcode: zod_1.z.string().trim().regex(/^\d{8,14}$/, "Barcode must be 8 to 14 digits") });
 // About 3 minutes of 128 kbps AAC, base64-encoded; the app stops recording at 60 seconds.
 const scanAudioSchema = zod_1.z.object({ audioBase64: zod_1.z.string().min(20).max(4_000_000) });
 const dailyInsightMealSchema = zod_1.z.object({
@@ -241,15 +242,62 @@ exports.aiScanImage = (0, https_1.onCall)(aiCallableOptions, async (req) => {
         },
     ]);
 });
-exports.aiScanBarcode = (0, https_1.onCall)(aiCallableOptions, async (req) => {
-    const apiKey = resolveOpenAiKey();
+function num(v) {
+    const n = typeof v === "string" ? Number(v) : typeof v === "number" ? v : NaN;
+    return Number.isFinite(n) && n >= 0 ? n : null;
+}
+/** Real nutrition facts from Open Food Facts, per serving when known, else per 100 g. */
+function foodFromOpenFoodFacts(barcode, p) {
+    const n = p.nutriments || {};
+    const perServing = num(n["energy-kcal_serving"]) !== null;
+    const pick = (key) => num(n[`${key}_${perServing ? "serving" : "100g"}`]);
+    let kcal = pick("energy-kcal");
+    if (kcal === null) {
+        const kj = pick("energy");
+        kcal = kj === null ? null : kj / 4.184;
+    }
+    if (kcal === null)
+        return null;
+    const name = [p.brands?.split(",")[0]?.trim(), (p.product_name || p.product_name_en || "").trim()]
+        .filter(Boolean)
+        .join(" ") || `Product ${barcode}`;
+    return {
+        id: `off_${barcode}`,
+        name: name.slice(0, 120),
+        calories: Math.round(kcal),
+        protein: Math.round(pick("proteins") ?? 0),
+        carbs: Math.round(pick("carbohydrates") ?? 0),
+        fat: Math.round(pick("fat") ?? 0),
+        portion: perServing ? String(p.serving_size || "1 serving").slice(0, 60) : "100 g",
+    };
+}
+/**
+ * Barcode lookup in Open Food Facts (real product data, no AI, no coin cost).
+ * Kept under the aiScanBarcode name so existing app versions keep working.
+ */
+exports.aiScanBarcode = (0, https_1.onCall)(async (req) => {
     const uid = (0, auth_1.requireAuthUid)(req.auth);
     (0, rateLimit_1.enforceRateLimit)(`${uid}::ai`);
     const body = (0, validation_1.parseBody)(scanBarcodeSchema, req.data);
-    return runAiScan(uid, apiKey, [
-        { role: "system", content: promptBase([]) },
-        { role: "user", content: `Create a realistic food item for barcode ${body.barcode}` },
-    ]);
+    const url = `https://world.openfoodfacts.org/api/v2/product/${body.barcode}.json?fields=product_name,product_name_en,brands,serving_size,serving_quantity,nutriments`;
+    let json;
+    try {
+        const res = await fetch(url, { headers: { "User-Agent": "Dietwise/1.0 (+https://github.com/mhn-deDevze/Dietwise)" } });
+        if (res.status === 404)
+            json = { status: 0 };
+        else if (!res.ok)
+            throw new Error(`Open Food Facts ${res.status}`);
+        else
+            json = (await res.json());
+    }
+    catch {
+        throw new https_1.HttpsError("unavailable", "Barcode lookup is unavailable right now. Try again or log it by photo.");
+    }
+    const food = json.status === 1 && json.product ? foodFromOpenFoodFacts(body.barcode, json.product) : null;
+    if (!food) {
+        throw new https_1.HttpsError("not-found", "BARCODE_NOT_FOUND");
+    }
+    return { foods: [food], confidence: 1 };
 });
 exports.aiScanAudio = (0, https_1.onCall)(aiAudioCallableOptions, async (req) => {
     const apiKey = resolveOpenAiKey();

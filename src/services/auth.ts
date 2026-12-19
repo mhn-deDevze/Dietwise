@@ -10,6 +10,7 @@ import {
   onAuthStateChanged,
   signInWithCredential,
   GoogleAuthProvider,
+  OAuthProvider,
   User,
   updateProfile,
 } from 'firebase/auth';
@@ -22,6 +23,9 @@ import { isValidDisplayName, isValidEmail, normalizeName, validatePassword } fro
 import * as AuthSession from 'expo-auth-session';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
+import { Platform } from 'react-native';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -219,6 +223,13 @@ const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
 const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '';
 const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID ?? '';
 
+/** True when Google sign-in has the client ID it needs on this platform. */
+export function isGoogleSignInConfigured(): boolean {
+  if (Platform.OS === 'ios') return Boolean(GOOGLE_IOS_CLIENT_ID);
+  if (Platform.OS === 'android') return Boolean(GOOGLE_ANDROID_CLIENT_ID);
+  return Boolean(GOOGLE_WEB_CLIENT_ID);
+}
+
 export function useGoogleAuth() {
   const redirectUri = getGoogleOAuthRedirectUri();
 
@@ -238,18 +249,15 @@ export function useGoogleAuth() {
   return { request, response, promptAsync, redirectUri };
 }
 
-export async function firebaseLoginWithGoogleIdToken(idToken: string): Promise<User> {
-  const credential = GoogleAuthProvider.credential(idToken);
-  const result = await signInWithCredential(auth, credential);
-  const user = result.user;
-
+/** Creates or completes the Firestore profile after a Google or Apple sign-in. */
+async function ensureProfileForSocialUser(user: User, preferredName?: string): Promise<void> {
   const { useStore } = require('../store/useStore');
   const store = useStore.getState();
 
   try {
     const existing = await getProfile(user.uid);
 
-    let name = user.displayName ? normalizeName(user.displayName) : '';
+    let name = normalizeName(preferredName || user.displayName || '');
     if (!name || name.length < 2) {
       name = user.email ? normalizeName(user.email.split('@')[0]) : 'User';
     }
@@ -267,8 +275,60 @@ export async function firebaseLoginWithGoogleIdToken(idToken: string): Promise<U
       await saveProfile(user.uid, updatedProfile);
     }
   } catch (dbError) {
-    console.error('[Google Auth] Failed to initialize/fetch user profile in Firestore:', dbError);
+    console.error('[Social Auth] Failed to initialize/fetch user profile in Firestore:', dbError);
+  }
+}
+
+export async function firebaseLoginWithGoogleIdToken(idToken: string): Promise<User> {
+  const credential = GoogleAuthProvider.credential(idToken);
+  const result = await signInWithCredential(auth, credential);
+  await ensureProfileForSocialUser(result.user);
+  return result.user;
+}
+
+/** Sign in with Apple is offered on iOS only (required there when Google sign-in is offered). */
+export async function isAppleSignInAvailable(): Promise<boolean> {
+  if (Platform.OS !== 'ios') return false;
+  try {
+    return await AppleAuthentication.isAvailableAsync();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Native Sign in with Apple, exchanged for a Firebase session.
+ * Returns null if the user cancels the Apple sheet.
+ */
+export async function signInWithApple(): Promise<User | null> {
+  const rawNonce = `${Crypto.randomUUID()}${Crypto.randomUUID()}`;
+  const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
+
+  let appleCredential: AppleAuthentication.AppleAuthenticationCredential;
+  try {
+    appleCredential = await AppleAuthentication.signInAsync({
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+      ],
+      nonce: hashedNonce,
+    });
+  } catch (e) {
+    if ((e as { code?: string })?.code === 'ERR_REQUEST_CANCELED') return null;
+    throw e;
+  }
+  if (!appleCredential.identityToken) {
+    throw new Error('Apple did not return a sign-in token.');
   }
 
-  return user;
+  const provider = new OAuthProvider('apple.com');
+  const credential = provider.credential({ idToken: appleCredential.identityToken, rawNonce });
+  const result = await signInWithCredential(auth, credential);
+
+  // Apple shares the name only on the very first sign-in, so keep it now.
+  const fullName = [appleCredential.fullName?.givenName, appleCredential.fullName?.familyName]
+    .filter(Boolean)
+    .join(' ');
+  await ensureProfileForSocialUser(result.user, fullName || undefined);
+  return result.user;
 }

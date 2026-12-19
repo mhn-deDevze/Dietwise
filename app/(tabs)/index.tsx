@@ -18,6 +18,7 @@ import { useStore } from '../../src/store/useStore';
 import CalorieHero from '../../src/components/home/CalorieHero';
 import WaterCard from '../../src/components/home/WaterCard';
 import FastingCard from '../../src/components/home/FastingCard';
+import OfflineSyncNote from '../../src/components/home/OfflineSyncNote';
 import { formatCalories } from '../../src/utils/calories';
 import { getLocalToday } from '../../src/utils/date';
 import { generateDailyInsights } from '../../src/services/ai';
@@ -465,6 +466,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        <OfflineSyncNote />
         <CalorieHero
           calories={totals.calories}
           goal={calorieGoal}
@@ -626,6 +628,7 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </View>
             <Text style={{ fontSize: 14, color: c.textSecondary, lineHeight: 20 }}>{dailyInsight.text}</Text>
+            <Text style={{ fontSize: 12, color: c.textMuted, marginTop: 8 }}>General guidance, not medical advice.</Text>
           </View>
         )}
 

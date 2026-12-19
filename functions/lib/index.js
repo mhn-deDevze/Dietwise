@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getHealthHistory = exports.logFasting = exports.logWeight = exports.logWater = exports.getProfile = exports.updateProfile = exports.generateDailyInsight = exports.aiScanAudio = exports.aiScanBarcode = exports.aiScanImage = exports.aiScanText = exports.foodSearch = exports.getWeeklySummary = exports.getDailySummary = exports.listMeals = exports.deleteMeal = exports.createMeal = exports.syncPremiumStatus = exports.applyCoinPurchase = exports.applyStreakAfterMealLog = exports.consumeAiScanCoins = exports.buyStreakFreeze = void 0;
+exports.reportAiResult = exports.deleteAccount = exports.getHealthHistory = exports.logFasting = exports.logWeight = exports.logWater = exports.getProfile = exports.updateProfile = exports.generateDailyInsight = exports.aiScanAudio = exports.aiScanBarcode = exports.aiScanImage = exports.aiScanText = exports.foodSearch = exports.getWeeklySummary = exports.getDailySummary = exports.listMeals = exports.deleteMeal = exports.createMeal = exports.syncPremiumStatus = exports.applyCoinPurchase = exports.applyStreakAfterMealLog = exports.consumeAiScanCoins = exports.buyStreakFreeze = void 0;
 const dotenv_1 = require("dotenv");
 (0, dotenv_1.config)({ quiet: true });
 const v2_1 = require("firebase-functions/v2");
@@ -33,3 +33,7 @@ Object.defineProperty(exports, "logWater", { enumerable: true, get: function () 
 Object.defineProperty(exports, "logWeight", { enumerable: true, get: function () { return health_1.logWeight; } });
 Object.defineProperty(exports, "logFasting", { enumerable: true, get: function () { return health_1.logFasting; } });
 Object.defineProperty(exports, "getHealthHistory", { enumerable: true, get: function () { return health_1.getHealthHistory; } });
+var account_1 = require("./modules/account");
+Object.defineProperty(exports, "deleteAccount", { enumerable: true, get: function () { return account_1.deleteAccount; } });
+var feedback_1 = require("./modules/feedback");
+Object.defineProperty(exports, "reportAiResult", { enumerable: true, get: function () { return feedback_1.reportAiResult; } });

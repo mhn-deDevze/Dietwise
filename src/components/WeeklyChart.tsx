@@ -62,10 +62,10 @@ export default function WeeklyChart() {
   const BAR_MAX_HEIGHT = 100;
 
   // Title label
-  const titleLabel = range === '1W' ? '📊 This Week'
-    : range === '1M' ? '📊 This Month'
-    : range === '3M' ? '📊 Last 3 Months'
-    : '📊 This Year';
+  const titleLabel = range === '1W' ? 'This Week'
+    : range === '1M' ? 'This Month'
+    : range === '3M' ? 'Last 3 Months'
+    : 'This Year';
 
   return (
     <View style={[s.container, { backgroundColor: c.surface }]}>
@@ -171,10 +171,9 @@ function aggregateByMonth(
 
 const s = StyleSheet.create({
   container: {
-    borderRadius: 20,
+    borderRadius: 22,
     padding: spacing.base,
     marginBottom: spacing.sectionGap,
-    ...shadows.sm,
   },
   header: {
     flexDirection: 'row',
@@ -182,7 +181,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.sm,
   },
-  title: { fontSize: 16, fontWeight: '700' },
+  title: { fontSize: 18, fontWeight: '800' },
   goalLine: { fontSize: 12 },
   chartArea: {
     height: 140,

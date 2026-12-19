@@ -17,7 +17,10 @@ const updateProfileSchema = zod_1.z
     height: zod_1.z.number().finite().min(80).max(260).optional(),
     activityLevel: zod_1.z.enum(["sedentary", "light", "moderate", "active"]).optional(),
     fitnessGoal: zod_1.z.enum(["lose", "maintain", "gain"]).optional(),
-    dailyCalorieGoal: zod_1.z.number().int().min(800).max(7000).optional(),
+    // 1,200 kcal floor: below this needs medical supervision.
+    dailyCalorieGoal: zod_1.z
+        .preprocess((v) => (typeof v === "number" && Number.isFinite(v) ? Math.min(7000, Math.max(1200, Math.round(v))) : v), zod_1.z.number().int())
+        .optional(),
     proteinGoal: zod_1.z.number().int().min(0).max(800).optional(),
     carbsGoal: zod_1.z.number().int().min(0).max(1200).optional(),
     fatGoal: zod_1.z.number().int().min(0).max(500).optional(),
@@ -29,6 +32,7 @@ const updateProfileSchema = zod_1.z
     isOnboarded: zod_1.z.boolean().optional(),
     hasCustomGoal: zod_1.z.boolean().optional(),
     medicalConditions: zod_1.z.array(zod_1.z.string().trim().min(1).max(80)).max(20).optional(),
+    aiConsentAt: zod_1.z.string().trim().max(40).optional(),
     waterGoal: zod_1.z.number().int().min(100).max(20000).optional(),
     fastingPlan: zod_1.z.enum(["12:12", "14:10", "16:8", "18:6", "20:4", "custom"]).optional(),
     reminders: zod_1.z

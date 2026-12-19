@@ -31,7 +31,7 @@ export default function WeightChart() {
     return (
       <View style={[s.container, { backgroundColor: c.surface }]}>
         <View style={s.header}>
-          <Text style={[s.title, { color: c.textPrimary }]}>⚖️ Weight</Text>
+          <Text style={[s.title, { color: c.textPrimary }]}>Weight</Text>
         </View>
         <TimeRangePills selected={range} onChange={setRange} />
         <View style={s.emptyState}>
@@ -48,7 +48,7 @@ export default function WeightChart() {
     return (
       <View style={[s.container, { backgroundColor: c.surface }]}>
         <View style={s.header}>
-          <Text style={[s.title, { color: c.textPrimary }]}>⚖️ Weight</Text>
+          <Text style={[s.title, { color: c.textPrimary }]}>Weight</Text>
         </View>
         <TimeRangePills selected={range} onChange={setRange} />
         <Text style={[s.emptyText, { color: c.textMuted, paddingVertical: 20, textAlign: 'center' }]}>
@@ -89,7 +89,7 @@ export default function WeightChart() {
   return (
     <View style={[s.container, { backgroundColor: c.surface }]}>
       <View style={s.header}>
-        <Text style={[s.title, { color: c.textPrimary }]}>⚖️ Weight</Text>
+        <Text style={[s.title, { color: c.textPrimary }]}>Weight</Text>
         <View style={s.headerRight}>
           <Text style={[s.currentWeight, { color: c.textPrimary }]}>
             {formatWeight(latest.value, profile.units)}
@@ -127,10 +127,9 @@ export default function WeightChart() {
 
 const s = StyleSheet.create({
   container: {
-    borderRadius: 20,
+    borderRadius: 22,
     padding: spacing.base,
     marginBottom: spacing.sectionGap,
-    ...shadows.sm,
   },
   header: {
     flexDirection: 'row',
@@ -138,7 +137,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.sm,
   },
-  title: { fontSize: 16, fontWeight: '700' },
+  title: { fontSize: 18, fontWeight: '800' },
   headerRight: { alignItems: 'flex-end' },
   currentWeight: { fontSize: 18, fontWeight: '800' },
   diffBadge: { fontSize: 12, fontWeight: '600' },

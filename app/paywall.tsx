@@ -52,7 +52,7 @@ export default function PaywallScreen() {
     { key: 'feature1', icon: 'infinite', desc: t('paywall.feature1') },
     { key: 'feature2', icon: 'time', desc: t('paywall.feature2') },
     { key: 'feature3', icon: 'pulse', desc: t('paywall.feature3') },
-    { key: 'feature5', icon: 'download', desc: t('paywall.feature5') },
+    { key: 'feature5', icon: 'download', desc: t('paywall.feature5') }, // CSV export
   ];
 
   const plans = [
@@ -507,6 +507,14 @@ export default function PaywallScreen() {
       color: c.textSecondary,
       textDecorationLine: 'underline',
     },
+    renewalText: {
+      fontSize: 12,
+      lineHeight: 17,
+      color: 'rgba(245,241,232,0.75)',
+      textAlign: 'center',
+      marginTop: 12,
+      paddingHorizontal: 8,
+    },
     linksRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -569,7 +577,7 @@ export default function PaywallScreen() {
           <View style={ds.comparisonRow}>
             <Text style={ds.comparisonItem}>AI Scans</Text>
             <Text style={ds.comparisonFree}>3 <Image source={require('../assets/onecoin.png')} style={{width: 12, height: 12, resizeMode: 'contain', transform: [{translateY: 2}]}} /> each</Text>
-            <Text style={ds.comparisonPro}>Unlimited (Free)</Text>
+            <Text style={ds.comparisonPro}>Unlimited*</Text>
           </View>
           <View style={ds.comparisonRow}>
             <Text style={ds.comparisonItem}>AI Engine</Text>
@@ -589,7 +597,7 @@ export default function PaywallScreen() {
           <View style={ds.comparisonRow}>
             <Text style={ds.comparisonItem}>Daily Insights</Text>
             <Text style={ds.comparisonFree}>Basic</Text>
-            <Text style={ds.comparisonPro}>Nutritionist Grade</Text>
+            <Text style={ds.comparisonPro}>Personal AI tips</Text>
           </View>
           <View style={ds.comparisonRow}>
             <Text style={ds.comparisonItem}>Fasting Tracker</Text>
@@ -668,12 +676,21 @@ export default function PaywallScreen() {
         <TouchableOpacity style={ds.restoreButton} onPress={() => void handleRestore()}>
           <Text style={ds.restoreText}>{t('paywall.restore')}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={ds.restoreButton} onPress={() => void handleNativePaywall()}>
-          <Text style={ds.restoreText}>Open RevenueCat Paywall</Text>
-        </TouchableOpacity>
+        {__DEV__ && (
+          <TouchableOpacity style={ds.restoreButton} onPress={() => void handleNativePaywall()}>
+            <Text style={ds.restoreText}>Open RevenueCat Paywall (dev only)</Text>
+          </TouchableOpacity>
+        )}
         <TouchableOpacity style={ds.restoreButton} onPress={() => void handleCustomerCenter()}>
           <Text style={ds.restoreText}>Manage Subscription</Text>
         </TouchableOpacity>
+
+        <Text style={ds.renewalText}>
+          {t('paywall.renewalTerms', {
+            price: getPlanPriceLabel(selectedPlan as 'monthly' | 'yearly', ''),
+            period: selectedPlan === 'yearly' ? t('paywall.yearUnit') : t('paywall.monthUnit'),
+          })}
+        </Text>
 
         <View style={ds.linksRow}>
           <TouchableOpacity onPress={() => void openLegal('terms')}>

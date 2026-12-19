@@ -36,7 +36,8 @@
     "carbs": "Carbs",
     "fat": "Fat",
     "kcal": "kcal",
-    "grams": "g"
+    "grams": "g",
+    "user": "Friend"
   },
   "camera": {
     "title": "Scan Your Meal",
@@ -71,7 +72,8 @@
     "mealType": "Meal Type",
     "confidence": "{{score}}% confidence",
     "itemName": "Item name",
-    "tapToEdit": "Tap to edit"
+    "tapToEdit": "Tap to edit",
+    "addFoodFirst": "Add at least one food with a name before saving."
   },
   "history": {
     "title": "History",
@@ -127,7 +129,21 @@
     "custom": "Custom",
     "resetToRecommended": "Reset to Recommended",
     "logout": "Log Out",
-    "deleteAccount": "Delete Account"
+    "deleteAccount": "Delete Account",
+    "breakfastTime": "Breakfast reminder",
+    "lunchTime": "Lunch reminder",
+    "dinnerTime": "Dinner reminder",
+    "editMealTimes": "Edit reminder times",
+    "mealReminders": "Meal reminders",
+    "waterReminders": "Water reminders",
+    "turnOff": "Turn off",
+    "proteinGoal": "Protein goal (g)",
+    "carbsGoal": "Carbs goal (g)",
+    "fatGoal": "Fat goal (g)",
+    "gender": "Gender",
+    "exportHistory": "Export Data",
+    "exportError": "Failed to export history",
+    "shareUnavailable": "Sharing is not available on this device"
   },
   "auth": {
     "login": "Log In",
@@ -194,7 +210,7 @@
     "feature1": "Unlimited AI meal scans",
     "feature2": "Intermittent Fasting Tracker",
     "feature3": "Daily AI Health Insights",
-    "feature5": "Priority AI processing",
+    "feature5": "Export your history as CSV",
     "feature6": "Ad-free experience",
     "compAiScans": "AI Scans",
     "compMacros": "Macro Goals",
@@ -219,6 +235,9 @@
     "scanLimitTitle": "Daily Scan Limit Reached",
     "scanLimitMessage": "Free users get 3 AI scans per day. Upgrade to Pro for unlimited scans!",
     "upgradeToPro": "Upgrade to Pro",
-    "bestValue": "Best value"
+    "bestValue": "Best value",
+    "renewalTerms": "{{price}} per {{period}}. Payment is charged to your Apple ID or Google Play account when you confirm. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel any time in your store account settings. *Fair use applies to AI scans.",
+    "yearUnit": "year",
+    "monthUnit": "month"
   }
 }

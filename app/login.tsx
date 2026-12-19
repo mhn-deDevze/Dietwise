@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Text, TextInput } from '../src/components/AppText';
 import { Sage } from '../src/components/Sage';
+import AppleSignInButton from '../src/components/AppleSignInButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,6 +24,7 @@ import {
   resetPassword,
   AuthError,
   useGoogleAuth,
+  isGoogleSignInConfigured,
   firebaseLoginWithGoogleIdToken,
 } from '../src/services/auth';
 import { sanitizeEmail } from '../src/utils/sanitize';
@@ -261,14 +263,17 @@ export default function LoginScreen() {
             icon="log-in-outline"
           />
 
-          {/* Divider */}
+          {(Platform.OS === 'ios' || isGoogleSignInConfigured()) && (
           <View style={styles.divider}>
             <View style={styles.dividerLine} />
             <Text style={styles.dividerText}>{t('auth.orContinueWith')}</Text>
             <View style={styles.dividerLine} />
           </View>
+          )}
 
-          {/* Google button */}
+          <AppleSignInButton mode="signIn" onError={setError} />
+          {isGoogleSignInConfigured() && (
+          <>
           <Button
             title={t('auth.google')}
             onPress={handleGoogleLogin}
@@ -277,6 +282,8 @@ export default function LoginScreen() {
             size="lg"
             icon="logo-google"
           />
+          </>
+          )}
 
           {/* Sign up link */}
           <View style={styles.signupRow}>

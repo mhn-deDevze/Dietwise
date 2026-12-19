@@ -19,7 +19,7 @@ import {
 import { FitnessGoal } from '../utils/calories';
 import { getLocalToday } from '../utils/date';
 
-// â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Types ──────────────────────────────────────────────
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
 
@@ -68,6 +68,7 @@ export interface UserProfile {
   isOnboarded?: boolean;
   hasCustomGoal?: boolean;
   medicalConditions: string[]; // Conditions for AI parsing (Diabetes, Vegan, etc.)
+  aiConsentAt?: string;  // ISO time the user agreed to send scans to OpenAI
   waterGoal: number; // ml (default 2.5L daily target)
   fastingPlan: '12:12' | '14:10' | '16:8' | '18:6' | '20:4' | 'custom';
   nutriCoins: number;         // Universal virtual currency earned by all users
@@ -127,7 +128,7 @@ export interface ReminderSettings {
   waterInterval: number;     // hours between reminders
 }
 
-// â”€â”€â”€ Store â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Store ──────────────────────────────────────────────
 
 interface AppState {
   // Auth
@@ -183,6 +184,8 @@ interface AppState {
   updateProfile: (updates: Partial<UserProfile>) => void;
   syncProfileToDb: () => Promise<void>;
   addMeal: (meal: Meal) => Promise<void>;
+  /** Applies a profile returned by the server (e.g. after an offline meal syncs). */
+  applyServerProfile: (profile: unknown) => void;
   removeMeal: (mealId: string) => Promise<void>;
   setScanResults: (items: FoodItem[]) => void;
   setIsScanning: (val: boolean) => void;
@@ -205,9 +208,6 @@ interface AppState {
   // Water
   addWater: (ml: number) => void;
   setWaterGoal: (ml: number) => void;
-
-  // Streak
-  updateStreak: () => void;
 
   // Weight
   logWeight: (weight: number) => void;
@@ -402,6 +402,12 @@ export const useStore = create<AppState>()(
     }
   },
 
+  applyServerProfile: (profile) => {
+    if (profile && typeof profile === 'object') {
+      applyApiProfileToState(get, set, profile as ApiProfile);
+    }
+  },
+
   removeMeal: async (mealId) => {
     const uid = get().uid;
     if (!uid) return;
@@ -568,12 +574,12 @@ export const useStore = create<AppState>()(
     set((state) => ({ profile: { ...state.profile, language: lang } }));
   },
 
-  // â”€â”€ Water Tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Water Tracking ────────────────────────────────────
   addWater: (ml: number) => {
     const today = getLocalToday();
     const { waterDate, waterIntake, waterHistory } = get();
     if (waterDate !== today) {
-      // New day â€” archive yesterday's total, then reset
+      // New day — archive yesterday's total, then reset
       const waterGoal = get().profile.waterGoal || 2500;
       if (waterIntake > 0) {
         const filtered = waterHistory.filter(e => e.date !== waterDate);
@@ -600,89 +606,10 @@ export const useStore = create<AppState>()(
     }
   },
 
-  // â”€â”€ Streak Tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    // --- Update Streak ---
-    updateStreak: () => {
-      const { streakDays, lastLogDate, profile } = get();
-      const today = getLocalToday();
-      
-      let nextState = { streakDays, lastLogDate, profile: { ...profile } };
+  // ── Streak Tracking ───────────────────────────────────
+    // Streaks, tiers, freezes and milestone coins are computed only on the server
+    // (applyStreakAfterMealLog / createMeal) and arrive here through the profile.
 
-      if (lastLogDate === today) {
-        set(nextState);
-        return; // Already logged today
-      }
-
-      if (!lastLogDate) {
-        // First log ever
-        nextState.streakDays = 1;
-        nextState.lastLogDate = today;
-      } else {
-        const lastDate = new Date(lastLogDate);
-        const currentDate = new Date(today);
-        const diffTime = Math.abs(currentDate.getTime() - lastDate.getTime());
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-        if (diffDays === 1) {
-          nextState.streakDays = streakDays + 1;
-          nextState.lastLogDate = today;
-        } else if (diffDays > 1) {
-          if (nextState.profile.streakFreezes > 0) {
-            nextState.profile.streakFreezes -= 1;
-            nextState.streakDays = streakDays + 1;
-            nextState.lastLogDate = today;
-          } else {
-            // Streak broken â€” reset to Ember
-            nextState.streakDays = 1;
-            nextState.lastLogDate = today;
-          }
-        }
-      }
-
-      // Calculate streak tier from days
-      const sd = nextState.streakDays;
-      if (sd >= 100) nextState.profile.streakTier = 'diamond';
-      else if (sd >= 30) nextState.profile.streakTier = 'gold';
-      else if (sd >= 14) nextState.profile.streakTier = 'silver';
-      else if (sd >= 7) nextState.profile.streakTier = 'bronze';
-      else nextState.profile.streakTier = 'ember';
-
-      // Daily NutriCoin earning based on tier (ALL users earn, free & premium)
-      if (nextState.streakDays > streakDays && nextState.lastLogDate === today) {
-        // Daily coin rate scales with tier
-        const dailyRate = sd >= 100 ? 4 : sd >= 30 ? 3 : sd >= 7 ? 2 : 1;
-        nextState.profile.nutriCoins += dailyRate;
-
-        // Milestone rewards
-        if (sd === 7) {
-          nextState.profile.nutriCoins += 5;
-          (nextState as any).milestoneAlert = { tier: 'Bronze', coins: 5, freezes: 0 };
-        } else if (sd === 14) {
-          nextState.profile.nutriCoins += 10;
-          (nextState as any).milestoneAlert = { tier: 'Silver', coins: 10, freezes: 0 };
-        } else if (sd === 30) {
-          nextState.profile.nutriCoins += 25;
-          nextState.profile.streakFreezes = Math.min(nextState.profile.streakFreezes + 1, 2);
-          (nextState as any).milestoneAlert = { tier: 'Gold', coins: 25, freezes: 1 };
-        } else if (sd === 60) {
-          nextState.profile.nutriCoins += 30;
-          nextState.profile.streakFreezes = Math.min(nextState.profile.streakFreezes + 1, 2);
-          (nextState as any).milestoneAlert = { tier: 'Gold', coins: 30, freezes: 1 };
-        } else if (sd === 100) {
-          nextState.profile.nutriCoins += 50;
-          nextState.profile.streakFreezes = Math.min(nextState.profile.streakFreezes + 2, 2);
-          (nextState as any).milestoneAlert = { tier: 'Diamond', coins: 50, freezes: 2 };
-        } else if (sd === 365) {
-          nextState.profile.nutriCoins += 100;
-          nextState.profile.streakFreezes = 2;
-          (nextState as any).milestoneAlert = { tier: 'Diamond', coins: 100, freezes: 2 };
-        }
-      }
-
-      set(nextState as Partial<AppState>);
-    },
-
-    // --- Economy Methods ---
     addNutriCoins: (amount: number) => {
       set((state) => ({
         profile: { ...state.profile, nutriCoins: state.profile.nutriCoins + amount },
@@ -735,11 +662,11 @@ export const useStore = create<AppState>()(
       const { streakDays, profile } = get();
       const tier = profile.streakTier || 'ember';
       const tiers: Record<string, { color: string; emoji: string; icon: any; nextTier: string; threshold: number; nextThreshold: number; dailyRate: number }> = {
-        ember: { color: '#FF7A45', emoji: 'ðŸ”¥', icon: require('../../assets/ember.png'), nextTier: 'Bronze', threshold: 0, nextThreshold: 7, dailyRate: 1 },
-        bronze: { color: '#CD7F32', emoji: 'ðŸ¥‰', icon: require('../../assets/bronze-medal.png'), nextTier: 'Silver', threshold: 7, nextThreshold: 14, dailyRate: 2 },
-        silver: { color: '#C0C0C0', emoji: 'ðŸ¥ˆ', icon: require('../../assets/silver-medal.png'), nextTier: 'Gold', threshold: 14, nextThreshold: 30, dailyRate: 2 },
-        gold: { color: '#FFD700', emoji: 'ðŸ¥‡', icon: require('../../assets/gold-medal.png'), nextTier: 'Diamond', threshold: 30, nextThreshold: 100, dailyRate: 3 },
-        diamond: { color: '#00D4FF', emoji: 'ðŸ’Ž', icon: require('../../assets/gemstone.png'), nextTier: 'Legend', threshold: 100, nextThreshold: 365, dailyRate: 4 },
+        ember: { color: '#FF7A45', emoji: '🔥', icon: require('../../assets/ember.png'), nextTier: 'Bronze', threshold: 0, nextThreshold: 7, dailyRate: 1 },
+        bronze: { color: '#CD7F32', emoji: '🥉', icon: require('../../assets/bronze-medal.png'), nextTier: 'Silver', threshold: 7, nextThreshold: 14, dailyRate: 2 },
+        silver: { color: '#C0C0C0', emoji: '🥈', icon: require('../../assets/silver-medal.png'), nextTier: 'Gold', threshold: 14, nextThreshold: 30, dailyRate: 2 },
+        gold: { color: '#FFD700', emoji: '🥇', icon: require('../../assets/gold-medal.png'), nextTier: 'Diamond', threshold: 30, nextThreshold: 100, dailyRate: 3 },
+        diamond: { color: '#00D4FF', emoji: '💎', icon: require('../../assets/gemstone.png'), nextTier: 'Legend', threshold: 100, nextThreshold: 365, dailyRate: 4 },
       };
       const info = tiers[tier] || tiers.ember;
       const daysToNext = Math.max(0, info.nextThreshold - streakDays);
@@ -758,7 +685,7 @@ export const useStore = create<AppState>()(
       };
     },
 
-  // â”€â”€ Weight Tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Weight Tracking ───────────────────────────────────
   logWeight: (weight: number) => {
     const today = getLocalToday();
     const { weightHistory } = get();
@@ -775,7 +702,7 @@ export const useStore = create<AppState>()(
     set({ weightHistory: weightHistory.filter((e) => e.date !== date) });
   },
 
-  // â”€â”€ Favorites / Recent â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Favorites / Recent ────────────────────────────────
   toggleFavorite: (food: FoodItem) => {
     const { favoriteFoods } = get();
     const exists = favoriteFoods.some((f) => f.id === food.id);
@@ -792,7 +719,7 @@ export const useStore = create<AppState>()(
     set({ recentFoods: [food, ...filtered].slice(0, 20) });
   },
 
-  // â”€â”€ Reminders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Reminders ─────────────────────────────────────────
   updateReminders: (updates: Partial<ReminderSettings>) => {
     set((state) => {
       const next = { ...state.reminders, ...updates };
@@ -817,7 +744,7 @@ export const useStore = create<AppState>()(
     }));
   },
 
-  // â”€â”€ Fasting Tracker â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Fasting Tracker ───────────────────────────────────
   startFast: (goalHours: number) => {
     const fastingPlanByHours: Record<number, UserProfile['fastingPlan']> = {
       12: '12:12',

@@ -15,7 +15,10 @@ const updateProfileSchema = z
     height: z.number().finite().min(80).max(260).optional(),
     activityLevel: z.enum(["sedentary", "light", "moderate", "active"]).optional(),
     fitnessGoal: z.enum(["lose", "maintain", "gain"]).optional(),
-    dailyCalorieGoal: z.number().int().min(800).max(7000).optional(),
+    // 1,200 kcal floor: below this needs medical supervision.
+    dailyCalorieGoal: z
+      .preprocess((v) => (typeof v === "number" && Number.isFinite(v) ? Math.min(7000, Math.max(1200, Math.round(v))) : v), z.number().int())
+      .optional(),
     proteinGoal: z.number().int().min(0).max(800).optional(),
     carbsGoal: z.number().int().min(0).max(1200).optional(),
     fatGoal: z.number().int().min(0).max(500).optional(),
@@ -27,6 +30,7 @@ const updateProfileSchema = z
     isOnboarded: z.boolean().optional(),
     hasCustomGoal: z.boolean().optional(),
     medicalConditions: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
+    aiConsentAt: z.string().trim().max(40).optional(),
     waterGoal: z.number().int().min(100).max(20000).optional(),
     fastingPlan: z.enum(["12:12", "14:10", "16:8", "18:6", "20:4", "custom"]).optional(),
     reminders: z

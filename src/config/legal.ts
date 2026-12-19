@@ -14,3 +14,11 @@ export function getTermsOfServiceUrl(): string {
   const u = process.env.EXPO_PUBLIC_TERMS_URL?.trim();
   return u || DEFAULT_TERMS;
 }
+
+/** Support inbox shown in the app, the legal pages, and both store listings. */
+export const SUPPORT_EMAIL = 'dietwise.support@gmail.com';
+
+/** True while the build still points at the old NutriSnap-era pages (must be false for release). */
+export function usingPlaceholderLegalUrls(): boolean {
+  return !process.env.EXPO_PUBLIC_PRIVACY_URL?.trim() || !process.env.EXPO_PUBLIC_TERMS_URL?.trim();
+}

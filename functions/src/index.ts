@@ -10,3 +10,5 @@ export { foodSearch } from "./modules/food";
 export { aiScanText, aiScanImage, aiScanBarcode, aiScanAudio, generateDailyInsight } from "./modules/ai";
 export { updateProfile, getProfile } from "./modules/profile";
 export { logWater, logWeight, logFasting, getHealthHistory } from "./modules/health";
+export { deleteAccount } from "./modules/account";
+export { reportAiResult } from "./modules/feedback";

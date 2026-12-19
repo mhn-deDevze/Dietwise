@@ -22,6 +22,8 @@ import { useTheme, typography, spacing, shadows, brand, fonts } from '../../src/
 import { useStore, FoodItem } from '../../src/store/useStore';
 import { analyzeMealImage, analyzeMealText, analyzeMealBarcode, transcribeAndAnalyzeAudio, AIError, AIErrorType } from '../../src/services/ai';
 import VoiceLogger from '../../src/components/VoiceLogger';
+import AiConsentSheet from '../../src/components/AiConsentSheet';
+import { saveProfile } from '../../src/services/db';
 import { searchFoods, searchFoodsLocal, SearchResult } from '../../src/services/foodSearch';
 import { sanitizeText } from '../../src/utils/sanitize';
 import { RecentFoods } from '../../src/components';
@@ -107,6 +109,7 @@ export default function ScanScreen() {
       case 'API_ERROR': return t('camera.errorApi');
       case 'NO_FOOD_DETECTED': return t('camera.errorNoFood');
       case 'PARSE_ERROR': return t('camera.errorParse');
+      case 'BARCODE_NOT_FOUND': return "We couldn't find that product. Try a photo or type what it is.";
       case 'INSUFFICIENT_COINS': return 'You need 3 coins for an AI scan. Earn more with your streak or visit the shop.';
       default: return t('camera.error');
     }
@@ -156,6 +159,36 @@ export default function ScanScreen() {
       setCapturedUri(asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : asset.uri);
       setErrorType(null);
     }
+  };
+
+  // ── One-time consent before anything is sent to OpenAI ──
+  const [consentVisible, setConsentVisible] = useState(false);
+  const pendingAiAction = useRef<null | (() => void)>(null);
+
+  /** Runs the action now if the user has agreed to AI processing, otherwise asks first. */
+  const withAiConsent = (action: () => void) => {
+    if (useStore.getState().profile.aiConsentAt) {
+      action();
+      return;
+    }
+    pendingAiAction.current = action;
+    setConsentVisible(true);
+  };
+
+  const acceptAiConsent = () => {
+    const store = useStore.getState();
+    const aiConsentAt = new Date().toISOString();
+    store.updateProfile({ aiConsentAt });
+    if (store.uid) saveProfile(store.uid, { ...store.profile, aiConsentAt }).catch(() => {});
+    setConsentVisible(false);
+    const action = pendingAiAction.current;
+    pendingAiAction.current = null;
+    action?.();
+  };
+
+  const declineAiConsent = () => {
+    pendingAiAction.current = null;
+    setConsentVisible(false);
   };
 
   const handleAnalyzeImage = async () => {
@@ -230,8 +263,7 @@ export default function ScanScreen() {
   };
 
   const handleBarcodeScanned = async ({ data }: { type: string; data: string }) => {
-    if (isScanning) return;
-    if (!checkScanLimit()) return;
+    if (isScanning) return; // Barcode lookups use Open Food Facts: free, no coins, no AI.
     setIsScanning(true);
     setErrorType(null);
     try {
@@ -258,7 +290,7 @@ export default function ScanScreen() {
     { id: 'camera', icon: 'camera', label: 'Snap', coinCost: 3 },
     { id: 'voice', icon: 'mic', label: 'Voice', coinCost: 3 },
     { id: 'text', icon: 'sparkles', label: 'AI Text', coinCost: 3 },
-    { id: 'barcode', icon: 'barcode', label: 'Barcode', coinCost: 3 },
+    { id: 'barcode', icon: 'barcode', label: 'Barcode', coinCost: 0 },
   ];
 
   // ── Preview (captured image) ──────────────────────────
@@ -285,7 +317,7 @@ export default function ScanScreen() {
               <Text style={[s.overlaySub, { color: colors.textSecondary }]}>{getErrorMessage(errorType)}</Text>
               <TouchableOpacity
                 style={[s.overlayBtn, { backgroundColor: colors.navPill }]}
-                onPress={handleAnalyzeImage}
+                onPress={() => withAiConsent(handleAnalyzeImage)}
               >
                 <Text style={[s.overlayBtnText, { color: colors.navPillText }]}>{t('common.retry')}</Text>
               </TouchableOpacity>
@@ -307,7 +339,7 @@ export default function ScanScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={[s.previewBtn, { backgroundColor: colors.navPill, flex: 1.6 }]}
-              onPress={handleAnalyzeImage}
+              onPress={() => withAiConsent(handleAnalyzeImage)}
             >
               <Ionicons name="sparkles" size={20} color={colors.navPillText} />
               <Text style={[s.previewBtnText, { color: colors.navPillText }]}>{t('camera.usePhoto')}</Text>
@@ -341,6 +373,7 @@ export default function ScanScreen() {
   // ── Main screen ───────────────────────────────────────
   return (
     <SafeAreaView style={[s.container, { backgroundColor: colors.background }]} edges={['top']}>
+      <AiConsentSheet visible={consentVisible} onAccept={acceptAiConsent} onDecline={declineAiConsent} />
       {/* Header */}
       <View style={s.header}>
         <Text style={[s.headerTitle, { color: colors.textPrimary }]}>Log a meal</Text>
@@ -530,7 +563,7 @@ export default function ScanScreen() {
       {activeMode === 'voice' && (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
           <VoiceLogger
-            onRecorded={handleAnalyzeVoice}
+            onRecorded={(uri) => withAiConsent(() => handleAnalyzeVoice(uri))}
             busy={isScanning}
             errorText={errorType ? getErrorMessage(errorType) : null}
             coinCost={isPremium ? undefined : 3}
@@ -578,7 +611,7 @@ export default function ScanScreen() {
                    { backgroundColor: manualText.trim() ? colors.primary : colors.surfaceElevated },
                  ]}
                  disabled={!manualText.trim() || isScanning}
-                 onPress={handleAnalyzeText}
+                 onPress={() => withAiConsent(handleAnalyzeText)}
                >
                  {isScanning ? (
                    <ActivityIndicator color="#fff" size="small" />

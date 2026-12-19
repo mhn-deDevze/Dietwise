@@ -77,7 +77,7 @@ export default function WaterChart() {
     return (
       <View style={[s.container, { backgroundColor: c.surface }]}>
         <View style={s.header}>
-          <Text style={[s.title, { color: c.textPrimary }]}>💧 Hydration</Text>
+          <Text style={[s.title, { color: c.textPrimary }]}>Hydration</Text>
         </View>
         <TimeRangePills selected={range} onChange={setRange} />
         <View style={s.emptyState}>
@@ -94,7 +94,7 @@ export default function WaterChart() {
     return (
       <View style={[s.container, { backgroundColor: c.surface }]}>
         <View style={s.header}>
-          <Text style={[s.title, { color: c.textPrimary }]}>💧 Hydration</Text>
+          <Text style={[s.title, { color: c.textPrimary }]}>Hydration</Text>
         </View>
         <TimeRangePills selected={range} onChange={setRange} />
         <Text style={[s.emptyText, { color: c.textMuted, paddingVertical: 20, textAlign: 'center' }]}>
@@ -134,7 +134,7 @@ export default function WaterChart() {
   return (
     <View style={[s.container, { backgroundColor: c.surface }]}>
       <View style={s.header}>
-        <Text style={[s.title, { color: c.textPrimary }]}>💧 Hydration</Text>
+        <Text style={[s.title, { color: c.textPrimary }]}>Hydration</Text>
         <View style={s.headerRight}>
           <Text style={[s.statValue, { color: c.textPrimary }]}>
             {(avgIntake / 1000).toFixed(1)}L avg
@@ -197,10 +197,9 @@ export default function WaterChart() {
 
 const s = StyleSheet.create({
   container: {
-    borderRadius: 20,
+    borderRadius: 22,
     padding: spacing.base,
     marginBottom: spacing.sectionGap,
-    ...shadows.sm,
   },
   header: {
     flexDirection: 'row',
@@ -208,7 +207,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.sm,
   },
-  title: { fontSize: 16, fontWeight: '700' },
+  title: { fontSize: 18, fontWeight: '800' },
   headerRight: { alignItems: 'flex-end' },
   statValue: { fontSize: 18, fontWeight: '800' },
   statSub: { fontSize: 12, fontWeight: '600' },

@@ -10,16 +10,23 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  Linking,
 } from 'react-native';
 import { Text, TextInput } from '../../src/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { typography, spacing, shadows, useTheme } from '../../src/theme';
+import { typography, spacing, shadows, useTheme, brand, fonts } from '../../src/theme';
+import { Sage } from '../../src/components/Sage';
 import { useStore } from '../../src/store/useStore';
 import { changeLanguage } from '../../src/i18n';
 import { logOut } from '../../src/services/auth';
+import { deleteAccountOnServer } from '../../src/services/db';
+import { clearOutbox } from '../../src/services/outbox';
+import { getPrivacyPolicyUrl, getTermsOfServiceUrl, SUPPORT_EMAIL } from '../../src/config/legal';
+import { logoutRevenueCat } from '../../src/services/revenuecat';
+import DeleteAccountSheet from '../../src/components/DeleteAccountSheet';
 import { calculateGoals, calculateAgeFromDOB } from '../../src/utils/calories';
 import { formatWeight, formatHeight, kgToLbs, lbsToKg, weightUnit } from '../../src/utils/units';
 import { sanitizeNumberString, sanitizeDOB } from '../../src/utils/sanitize';
@@ -101,10 +108,28 @@ export default function ProfileScreen() {
     try { 
       await logOut(); 
       useStore.getState().clearStore();
-      router.replace('/login'); 
+      router.replace('/welcome'); 
     } catch (e) { 
       console.error(e); 
     }
+  };
+
+  const [deleteSheetVisible, setDeleteSheetVisible] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    try {
+      await deleteAccountOnServer();
+      await clearOutbox();
+    } catch {
+      throw new Error('Could not delete your account. Check your connection and try again.');
+    }
+    // The account no longer exists on the server; clear everything on this device.
+    await logoutRevenueCat().catch(() => {});
+    await logOut().catch(() => {});
+    await cancelAllReminders().catch(() => {});
+    useStore.getState().clearStore();
+    setDeleteSheetVisible(false);
+    router.replace('/welcome');
   };
 
   const handleExportHistory = () => {
@@ -237,7 +262,7 @@ export default function ProfileScreen() {
           if (await Sharing.isAvailableAsync()) {
             await Sharing.shareAsync(filepath, { dialogTitle: shareTitle, UTI: 'public.comma-separated-values-text' });
           } else {
-            alert(t('profile.exportError', { defaultValue: 'Sharing not available on this device' }));
+            alert(t('profile.shareUnavailable', { defaultValue: 'Sharing is not available on this device' }));
           }
         }
       }
@@ -261,7 +286,12 @@ export default function ProfileScreen() {
   const handleEditCalories = () => {
     showInputModal(t('profile.editGoal'), t('profile.enterCalories'), String(profile.dailyCalorieGoal), (val) => {
       const num = parseInt(sanitizeNumberString(val));
-      if (num && num >= 800 && num <= 8000) { 
+      // 1,200 to 7,000 kcal: below 1,200 needs medical supervision.
+      if (num && (num < 1200 || num > 7000)) {
+        Alert.alert(t('profile.editGoal'), 'Choose a goal between 1,200 and 7,000 kcal. For a lower target, please talk to your doctor.');
+        return;
+      }
+      if (num) { 
         updateProfile({ dailyCalorieGoal: num, hasCustomGoal: true }); 
         recalculateGoals({ dailyCalorieGoal: num, hasCustomGoal: true });
         setTimeout(() => syncProfileToDb(), 100); 
@@ -679,20 +709,30 @@ export default function ProfileScreen() {
         { icon: 'diamond-outline', label: profile.isPremium ? t('profile.premium') : t('profile.free'), value: profile.isPremium ? '' : t('profile.upgradeToPremium'), onPress: () => router.push('/paywall'), accent: true, premiumColor: '#A98BFF' },
       ],
     },
+    {
+      title: 'Legal & support',
+      items: [
+        { icon: 'shield-checkmark-outline' as const, label: 'Privacy Policy', value: '', onPress: () => void Linking.openURL(getPrivacyPolicyUrl()) },
+        { icon: 'document-text-outline' as const, label: 'Terms of Service', value: '', onPress: () => void Linking.openURL(getTermsOfServiceUrl()) },
+        { icon: 'mail-outline' as const, label: 'Contact support', value: '', onPress: () => void Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=Dietwise%20support`) },
+      ],
+    },
   ];
 
   // ─── Dynamic styles ─────────────────────
   const ds = useMemo(() => StyleSheet.create({
     container: { flex: 1, backgroundColor: c.background },
     scrollContent: { padding: spacing.screenHorizontal, paddingBottom: 100 },
-    title: { ...typography.heading2, color: c.textPrimary, marginBottom: spacing.xl },
-    profileCard: { backgroundColor: c.surface, borderRadius: spacing.cardRadiusLg, padding: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.base, marginBottom: spacing.sectionGap, ...shadows.md },
-    avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: c.surfaceLight, alignItems: 'center', justifyContent: 'center' },
-    profileName: { ...typography.subtitle, color: c.textPrimary },
-    profileEmail: { ...typography.bodySmall, color: c.textSecondary, marginTop: 2 },
+    title: { fontFamily: fonts.display, fontSize: 30, letterSpacing: -0.5, color: c.textPrimary, marginBottom: spacing.xl },
+    profileCard: { backgroundColor: brand.forest, borderRadius: 28, padding: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.base, marginBottom: spacing.sectionGap },
+    avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: brand.zest, alignItems: 'center', justifyContent: 'center' },
+    proPill: { alignSelf: 'flex-start' as const, marginTop: 8, backgroundColor: brand.zest, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+    proPillText: { color: brand.forest, fontSize: 11, fontWeight: '800' as const, letterSpacing: 0.5 },
+    profileName: { fontFamily: fonts.display, fontSize: 22, color: brand.oat },
+    profileEmail: { fontSize: 14, color: brand.mist, marginTop: 2 },
     settingsGroup: { marginBottom: spacing.xl },
     groupTitle: { ...typography.label, color: c.textMuted, marginBottom: spacing.sm, marginLeft: 4 },
-    groupCard: { backgroundColor: c.surface, borderRadius: spacing.cardRadius, overflow: 'hidden' as const, ...shadows.sm },
+    groupCard: { backgroundColor: c.surface, borderRadius: 22, overflow: 'hidden' as const },
     settingsItem: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, paddingHorizontal: spacing.base, paddingVertical: spacing.md, minHeight: 52 },
     settingsItemBorder: { borderBottomWidth: 1, borderBottomColor: c.border },
     settingsItemLeft: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: spacing.md, flex: 1 },
@@ -702,9 +742,11 @@ export default function ProfileScreen() {
     settingsValue: { ...typography.bodySmall, color: c.textSecondary, maxWidth: 160 },
     logoutButton: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: spacing.sm, paddingVertical: spacing.base, marginTop: spacing.md },
     logoutText: { ...typography.body, color: c.error, fontWeight: typography.weights.semibold },
+    deleteAccountButton: { alignItems: 'center' as const, paddingVertical: spacing.md, marginBottom: spacing.xl },
+    deleteAccountText: { fontSize: 14, color: c.textMuted, textDecorationLine: 'underline' as const },
     modalKeyboardWrapper: { flex: 1 },
     modalOverlay: { flex: 1, width: '100%' as any, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center' as const, alignItems: 'center' as const },
-    inputModalCard: { width: '90%' as any, maxWidth: 360, backgroundColor: c.surface, borderRadius: 24, padding: spacing.xl, ...shadows.lg },
+    inputModalCard: { width: '90%' as any, maxWidth: 360, backgroundColor: c.surface, borderRadius: 28, padding: spacing.xl },
     modalTitle: { ...typography.heading2, color: c.textPrimary, marginBottom: 4, textAlign: 'center' as const },
     modalSubtitle: { ...typography.bodySmall, color: c.textMuted, marginBottom: spacing.lg, textAlign: 'center' as const },
     modalInput: { backgroundColor: c.background, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, fontSize: 24, fontWeight: '700' as const, color: c.textPrimary, borderWidth: 2, borderColor: c.primary + '40', marginBottom: spacing.lg, textAlign: 'center' as const },
@@ -719,7 +761,7 @@ export default function ProfileScreen() {
     // Mini-Store / IAP UI
     iapScrollView: { marginTop: spacing.md, overflow: 'visible' as const },
     iapScrollContainer: { gap: spacing.sm, paddingHorizontal: 2 },
-    iapCard: { backgroundColor: c.surfaceElevated, borderRadius: spacing.cardRadius, padding: spacing.md, width: 140, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,215,0,0.15)', ...shadows.md },
+    iapCard: { backgroundColor: c.surfaceElevated, borderRadius: spacing.cardRadius, padding: spacing.md, width: 140, alignItems: 'center', borderWidth: 0 },
     iapCardPro: { backgroundColor: 'rgba(255,149,0,0.05)', borderColor: '#FF7A45' },
     iapBadge: { position: 'absolute', top: -10, backgroundColor: '#FF7A45', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
     iapBadgeText: { color: '#FFF', fontSize: 10, fontWeight: 'bold' },
@@ -748,11 +790,16 @@ export default function ProfileScreen() {
 
         <View style={ds.profileCard}>
           <View style={ds.avatar}>
-            <Ionicons name="person" size={32} color={c.primary} />
+            <Sage pose="wave" size={62} decorative />
           </View>
-          <View>
-            <Text style={ds.profileName}>{profile.name || 'User'}</Text>
-            <Text style={ds.profileEmail}>{profile.email || 'Set up your profile'}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={ds.profileName} numberOfLines={1}>{profile.name || 'User'}</Text>
+            <Text style={ds.profileEmail} numberOfLines={1}>{profile.email || 'Set up your profile'}</Text>
+            {profile.isPremium && (
+              <View style={ds.proPill}>
+                <Text style={ds.proPillText}>PREMIUM</Text>
+              </View>
+            )}
           </View>
         </View>
 
@@ -811,7 +858,22 @@ export default function ProfileScreen() {
           <Ionicons name="log-out-outline" size={20} color={c.error} />
           <Text style={ds.logoutText}>{t('profile.logout')}</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={ds.deleteAccountButton}
+          onPress={() => setDeleteSheetVisible(true)}
+          accessibilityRole="button"
+        >
+          <Text style={ds.deleteAccountText}>{t('profile.deleteAccount')}</Text>
+        </TouchableOpacity>
       </ScrollView>
+
+      <DeleteAccountSheet
+        visible={deleteSheetVisible}
+        isPremium={profile.isPremium}
+        onCancel={() => setDeleteSheetVisible(false)}
+        onConfirm={handleDeleteAccount}
+      />
 
       {/* Number Input Modal */}
       <Modal visible={inputModal.visible} transparent animationType="fade">

@@ -415,6 +415,20 @@ export default function OnboardingScreen() {
       alignItems: 'center',
       justifyContent: 'center',
     },
+    disclaimer: {
+      flexDirection: 'row',
+      gap: 10,
+      marginTop: spacing.lg,
+      padding: 14,
+      borderRadius: 16,
+      backgroundColor: c.surfaceLight,
+    },
+    disclaimerText: {
+      flex: 1,
+      fontSize: 13,
+      lineHeight: 19,
+      color: c.textSecondary,
+    },
     primaryBtnDisabled: {
       backgroundColor: c.surfaceLight,
     },
@@ -628,6 +642,12 @@ export default function OnboardingScreen() {
       >
         <Text style={s.noneBtnText}>Clear All / None apply</Text>
       </TouchableOpacity>
+      <View style={s.disclaimer}>
+        <Ionicons name="medkit-outline" size={18} color={c.textSecondary} />
+        <Text style={s.disclaimerText}>
+          Dietwise gives general nutrition estimates, not medical advice. If you have a health condition, are pregnant, or take medication, check your diet and calorie target with your doctor.
+        </Text>
+      </View>
     </View>
   );
 

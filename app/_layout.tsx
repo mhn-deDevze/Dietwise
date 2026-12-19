@@ -21,6 +21,10 @@ import {
 } from '@expo-google-fonts/bricolage-grotesque';
 import { brand, ThemeProvider, useTheme } from '../src/theme';
 import { Sage } from '../src/components/Sage';
+import CrashScreen from '../src/components/CrashScreen';
+import { initCrashReporting, reportError, setCrashReportingUser } from '../src/services/crashReporting';
+
+initCrashReporting();
 import { useStore } from '../src/store/useStore';
 import { onAuthChange } from '../src/services/auth';
 import { initRevenueCat, loginRevenueCat, logoutRevenueCat, syncRevenueCatState } from '../src/services/revenuecat';
@@ -40,6 +44,14 @@ function InnerLayout() {
       />
     </View>
   );
+}
+
+/** Expo Router error boundary: any render error below the root shows this instead of a blank screen. */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  useEffect(() => {
+    reportError(error, { boundary: 'root' });
+  }, [error]);
+  return <CrashScreen error={error} retry={() => { retry(); }} />;
 }
 
 export default function RootLayout() {
@@ -67,6 +79,7 @@ export default function RootLayout() {
 
         if (user) {
           store.setUid(user.uid);
+          setCrashReportingUser(user.uid);
           store.setAuthenticated(true);
           loginRevenueCat(user.uid)
             .then(() => syncRevenueCatState(user.uid))
@@ -80,6 +93,7 @@ export default function RootLayout() {
           logoutRevenueCat().catch(() => {});
           store.clearStore();
           store.setUid(null);
+          setCrashReportingUser(null);
           store.setAuthenticated(false);
         }
       } catch (error) {

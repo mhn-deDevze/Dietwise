@@ -1,12 +1,16 @@
+import { useEffect } from 'react';
 import { Tabs, Redirect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { brand, useTheme } from '../../src/theme';
+import { restoreReminders } from '../../src/utils/notifications';
 import {
   View,
   TouchableOpacity,
   StyleSheet,
+  AppState,
 } from 'react-native';
+import { flushOutbox, setOutboxResultHandler } from '../../src/services/outbox';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../src/store/useStore';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
@@ -127,6 +131,32 @@ const tb = StyleSheet.create({
 });
 
 export default function TabLayout() {
+  const reminders = useStore((s) => s.reminders);
+  // Signed in: make sure the saved reminders exist on this device.
+  useEffect(() => {
+    restoreReminders(reminders);
+  }, [reminders]);
+
+  // Send writes saved while offline: now, when the app comes back, and every 30 s.
+  const uid = useStore((s) => s.uid);
+  useEffect(() => {
+    if (!uid) return;
+    setOutboxResultHandler((fn, result) => {
+      const profile = (result as { profile?: unknown } | null)?.profile;
+      if (fn === 'createMeal' && profile) useStore.getState().applyServerProfile(profile);
+    });
+    void flushOutbox(uid);
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') void flushOutbox(uid);
+    });
+    const timer = setInterval(() => void flushOutbox(uid), 30000);
+    return () => {
+      sub.remove();
+      clearInterval(timer);
+      setOutboxResultHandler(null);
+    };
+  }, [uid]);
+
   const { t } = useTranslation();
   const isAuthenticated = useStore((s) => s.isAuthenticated);
   const isOnboarded = useStore((s) => s.profile.isOnboarded);

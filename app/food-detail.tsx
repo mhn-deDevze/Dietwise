@@ -19,6 +19,7 @@ import { useStore, FoodItem, MealType, Meal } from '../src/store/useStore';
 import { formatCalories, generateId } from '../src/utils/calories';
 import { sanitizeText } from '../src/utils/sanitize';
 import { analyzeMealText, analyzeMealImage } from '../src/services/ai';
+import ReportAiSheet from '../src/components/ReportAiSheet';
 
 export default function FoodDetailScreen() {
   const { t } = useTranslation();
@@ -34,6 +35,8 @@ export default function FoodDetailScreen() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isAppendingAI, setIsAppendingAI] = useState(false);
   const [generatingId, setGeneratingId] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const hasAiResult = scanResults.length > 0;
   const emptyManualFood = (): FoodItem => ({
     id: generateId(),
     name: '',
@@ -283,6 +286,20 @@ export default function FoodDetailScreen() {
               </Text>
             </View>
           </View>
+        )}
+
+        {hasAiResult && (
+          <TouchableOpacity
+            style={styles.reportRow}
+            onPress={() => setReportOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Report this AI result"
+          >
+            <Ionicons name="flag-outline" size={14} color={colors.textSecondary} />
+            <Text style={[styles.reportText, { color: colors.textSecondary }]}>
+              AI estimate, check before saving. Report a problem
+            </Text>
+          </TouchableOpacity>
         )}
 
         {/* Meal Type Selector */}
@@ -549,6 +566,11 @@ export default function FoodDetailScreen() {
           <Text style={[styles.saveButtonText, { color: canSaveMeal ? colors.navPillText : colors.textMuted }]}>{t('foodDetail.saveMeal')}</Text>
         </TouchableOpacity>
       </View>
+    <ReportAiSheet
+        visible={reportOpen}
+        foods={foods.map((f) => ({ name: f.name, calories: f.calories }))}
+        onClose={() => setReportOpen(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -581,7 +603,9 @@ const styles = StyleSheet.create({
   },
 
   // Confidence badge
-  confidenceRow: {
+  reportRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', paddingVertical: 8, marginBottom: 4 },
+    reportText: { fontSize: 13, fontWeight: '600', textDecorationLine: 'underline' },
+    confidenceRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     marginBottom: spacing.sm,

@@ -77,3 +77,22 @@ export function findNonSubscriptionTx(
   }
   return null;
 }
+
+/**
+ * Deletes the RevenueCat customer record for this uid (data-deletion requests).
+ * This does NOT cancel an App Store / Play subscription: only the user can, in their store account.
+ * Best effort: returns false when the key is missing or the call fails.
+ */
+export async function deleteSubscriber(uid: string): Promise<boolean> {
+  const apiKey = secretValue();
+  if (!apiKey) return false;
+  try {
+    const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(uid)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    return res.ok || res.status === 404;
+  } catch {
+    return false;
+  }
+}

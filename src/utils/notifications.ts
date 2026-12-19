@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import { ReminderSettings } from '../store/useStore';
 
 let Notifications: any = null;
+const REMINDER_CHANNEL_ID = 'reminders';
 
 // Lazy-load expo-notifications (crashes on web / some Expo Go builds)
 async function getNotifications() {
@@ -11,11 +12,19 @@ async function getNotifications() {
     // Configure handler once loaded
     Notifications.setNotificationHandler({
       handleNotification: async () => ({
-        shouldShowAlert: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
         shouldPlaySound: false,
         shouldSetBadge: false,
       }),
     });
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
+        name: 'Reminders',
+        description: 'Meal and water reminders',
+        importance: Notifications.AndroidImportance?.DEFAULT ?? 3,
+      });
+    }
     return Notifications;
   } catch (e) {
     console.warn('expo-notifications not available:', e);
@@ -72,6 +81,7 @@ export async function scheduleReminders(settings: ReminderSettings): Promise<voi
             type: N.SchedulableTriggerInputTypes?.DAILY ?? 'daily',
             hour,
             minute,
+            channelId: REMINDER_CHANNEL_ID,
           },
         });
       }
@@ -91,6 +101,7 @@ export async function scheduleReminders(settings: ReminderSettings): Promise<voi
             type: N.SchedulableTriggerInputTypes?.DAILY ?? 'daily',
             hour: Math.floor(hour),
             minute: 0,
+            channelId: REMINDER_CHANNEL_ID,
           },
         });
       }
@@ -110,5 +121,25 @@ export async function cancelAllReminders(): Promise<void> {
     await N.cancelAllScheduledNotificationsAsync();
   } catch (e) {
     console.warn('Failed to cancel reminders:', e);
+  }
+}
+
+/**
+ * Re-creates the user's saved reminders if none are scheduled on this device
+ * (after a reinstall, a new phone, or the OS clearing them). Never prompts:
+ * it only acts if notification permission is already granted.
+ */
+export async function restoreReminders(settings: ReminderSettings | undefined): Promise<void> {
+  if (!settings || (!settings.mealReminder && !settings.waterReminder)) return;
+  const N = await getNotifications();
+  if (!N) return;
+  try {
+    const { status } = await N.getPermissionsAsync();
+    if (status !== 'granted') return;
+    const scheduled = await N.getAllScheduledNotificationsAsync();
+    if (scheduled.length > 0) return;
+    await scheduleReminders(settings);
+  } catch (e) {
+    console.warn('Failed to restore reminders:', e);
   }
 }

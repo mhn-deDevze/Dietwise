@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { safeGoBack } from '../src/utils/navigation';
-import { useTheme, typography, spacing, shadows } from '../src/theme';
+import { useTheme, typography, spacing, shadows, brand, fonts } from '../src/theme';
 import { useStore } from '../src/store/useStore';
 import {
   findPackageForCoinAmount,
@@ -65,7 +65,7 @@ export default function ShopScreen() {
     }
     if (profile.nutriCoins < 15) {
       Alert.alert(
-        'Not Enough NutriCoins 🪙',
+        'Not enough NutriCoins',
         `You need 15 NutriCoins.\n\nYour balance: ${profile.nutriCoins} 🪙\n\nKeep your streak to earn more, or buy a coin pack below.`
       );
       return;
@@ -179,47 +179,47 @@ export default function ShopScreen() {
       paddingTop: spacing.sm,
       paddingBottom: spacing.md,
     },
-    headerTitle: { ...typography.heading3, color: c.textPrimary },
+    headerTitle: { fontFamily: fonts.display, fontSize: 22, color: c.textPrimary },
     streakBadge: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      backgroundColor: tierStyle.bg,
-      paddingHorizontal: 10,
-      paddingVertical: 5,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: tierStyle.border,
+      backgroundColor: brand.tangerine,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 999,
     },
-    streakBadgeText: { fontSize: 13, fontWeight: '700', color: tierStyle.glow },
+    streakBadgeText: { fontSize: 13, fontWeight: '800', color: brand.forest },
 
     // Balance
     balanceContainer: {
       alignItems: 'center',
       paddingVertical: spacing.xl,
-      paddingHorizontal: spacing.screenHorizontal,
+      marginHorizontal: spacing.screenHorizontal,
+      marginTop: spacing.sm,
+      borderRadius: 28,
+      backgroundColor: brand.sun,
     },
     balanceCoinIcon: {
       width: 64,
       height: 64,
       borderRadius: 32,
-      backgroundColor: '#FFD700' + '20',
+      backgroundColor: brand.oat,
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: spacing.md,
-      borderWidth: 2,
-      borderColor: '#FFD700' + '40',
     },
     balanceAmount: {
-      fontSize: 42,
-      fontWeight: '900',
-      color: c.textPrimary,
+      fontFamily: fonts.display,
+      fontSize: 48,
+      color: brand.forest,
       letterSpacing: -1,
     },
     balanceLabel: {
-      ...typography.body,
-      color: c.textSecondary,
-      marginTop: 4,
+      fontSize: 15,
+      fontWeight: '600',
+      color: brand.forest,
+      marginTop: 2,
     },
     balanceTierBadge: {
       flexDirection: 'row',
@@ -228,15 +228,13 @@ export default function ShopScreen() {
       marginTop: spacing.md,
       paddingHorizontal: 14,
       paddingVertical: 6,
-      borderRadius: 20,
-      backgroundColor: tierStyle.bg,
-      borderWidth: 1,
-      borderColor: tierStyle.border,
+      borderRadius: 999,
+      backgroundColor: brand.forest,
     },
     balanceTierText: {
       fontSize: 13,
       fontWeight: '700',
-      color: tierStyle.glow,
+      color: brand.oat,
     },
 
     // Sections
@@ -252,11 +250,8 @@ export default function ShopScreen() {
     // Tier Card
     tierCard: {
       backgroundColor: c.surface,
-      borderRadius: spacing.cardRadius,
+      borderRadius: 22,
       padding: spacing.lg,
-      ...shadows.md,
-      borderWidth: 1,
-      borderColor: tierStyle.border,
     },
     tierHeader: {
       flexDirection: 'row',
@@ -270,9 +265,9 @@ export default function ShopScreen() {
       gap: 8,
     },
     tierName: {
-      fontSize: 18,
-      fontWeight: '800',
-      color: tierStyle.glow,
+      fontFamily: fonts.display,
+      fontSize: 20,
+      color: c.textPrimary,
     },
     tierDays: {
       ...typography.bodySmall,
@@ -302,11 +297,8 @@ export default function ShopScreen() {
     // Power-ups Card
     powerupCard: {
       backgroundColor: c.surface,
-      borderRadius: spacing.cardRadius,
+      borderRadius: 22,
       padding: spacing.lg,
-      ...shadows.md,
-      borderWidth: 1,
-      borderColor: c.border,
     },
     powerupHeader: {
       flexDirection: 'row',
@@ -372,12 +364,11 @@ export default function ShopScreen() {
     iapCard: {
       flex: 1,
       backgroundColor: c.surface,
-      borderRadius: spacing.cardRadius,
+      borderRadius: 22,
       padding: spacing.base,
       alignItems: 'center',
       borderWidth: 1,
       borderColor: c.border,
-      ...shadows.sm,
       position: 'relative',
     },
     iapCardHighlight: {
@@ -433,9 +424,8 @@ export default function ShopScreen() {
     // How to Earn
     earnCard: {
       backgroundColor: c.surface,
-      borderRadius: spacing.cardRadius,
+      borderRadius: 22,
       padding: spacing.lg,
-      ...shadows.sm,
     },
     earnRow: {
       flexDirection: 'row',
@@ -463,7 +453,7 @@ export default function ShopScreen() {
 
     // Premium Upsell
     premiumBanner: {
-      borderRadius: spacing.cardRadius,
+      borderRadius: 22,
       padding: spacing.lg,
       alignItems: 'center',
       borderWidth: 1.5,
@@ -562,8 +552,10 @@ export default function ShopScreen() {
 
             <Text style={ds.tierProgressText}>
               {tierInfo.daysToNext > 0
-                ? `${tierInfo.nextTier} in ${tierInfo.daysToNext} days`
-                : 'Max tier reached! 👑'}
+                ? `${tierInfo.nextTier} in ${tierInfo.daysToNext} ${tierInfo.daysToNext === 1 ? 'day' : 'days'}`
+                : tierInfo.tier === 'Diamond'
+                  ? 'Top tier reached'
+                  : `${tierInfo.nextTier} unlocks with your next logged meal`}
             </Text>
             <Text style={ds.tierEarnRate}>
                Currently earning +{tierInfo.dailyRate} <Image source={require('../assets/onecoin.png')} style={{width: 14, height: 14, resizeMode: 'contain', transform: [{translateY: 2}]}} /> per day

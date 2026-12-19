@@ -15,6 +15,8 @@ import {
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { callFn } from './functionsClient';
+import { auth } from '../config/firebase';
+import { callOrQueue, pendingJobs } from './outbox';
 import type { UserProfile, Meal } from '../store/useStore';
 
 export interface DaySummary {
@@ -196,7 +198,7 @@ export async function getProfileFull(uid: string): Promise<ApiProfile | null> {
   return (await getProfile(uid)) as ApiProfile | null;
 }
 
-export async function saveMeal(_uid: string, meal: Meal): Promise<{ profile?: ApiProfile }> {
+export async function saveMeal(_uid: string, meal: Meal): Promise<{ profile?: ApiProfile; queued?: boolean }> {
   if (!_uid || typeof _uid !== 'string') {
     throw new Error('Invalid user id');
   }
@@ -205,11 +207,9 @@ export async function saveMeal(_uid: string, meal: Meal): Promise<{ profile?: Ap
   }
   const payload = toCallableMealPayload(meal);
   try {
-    const out = await callFn<
-      { mealId: string; type: Meal['type']; foods: Meal['foods']; imageUri?: string; createdAt: string },
-      { profile?: ApiProfile }
-    >('createMeal', payload);
-    return { profile: out.profile };
+    const out = await callOrQueue<{ profile?: ApiProfile }>(_uid, 'createMeal', payload as Record<string, unknown>);
+    if (out.queued) return { queued: true };
+    return { profile: out.result.profile };
   } catch (error) {
     const message =
       typeof error === 'object' && error !== null && 'message' in error
@@ -242,7 +242,7 @@ export async function saveMeal(_uid: string, meal: Meal): Promise<{ profile?: Ap
 }
 
 export async function deleteMeal(_uid: string, mealId: string): Promise<void> {
-  await callFn<{ mealId: string }, { ok: boolean }>('deleteMeal', { mealId });
+  await callOrQueue(_uid, 'deleteMeal', { mealId });
 }
 
 export async function getTodaysMeals(uid: string): Promise<Meal[]> {
@@ -261,7 +261,7 @@ export async function getMealsByDateRange(_uid: string, startDate: string, endDa
       from: startDate,
       to: endDate,
     });
-    return out.meals || [];
+    return withPendingMeals(_uid, out.meals || [], startDate, endDate);
   } catch {
     // Fallback for temporary callable failures during startup/deploy lag.
     try {
@@ -273,11 +273,40 @@ export async function getMealsByDateRange(_uid: string, startDate: string, endDa
         orderBy('createdAt', 'desc')
       );
       const snap = await getDocs(q);
-      return snap.docs.map((d) => normalizeMeal(d.data() as Record<string, unknown>, d.id));
+      const meals = snap.docs.map((d) => normalizeMeal(d.data() as Record<string, unknown>, d.id));
+      return withPendingMeals(_uid, meals, startDate, endDate);
     } catch {
-      return [];
+      return withPendingMeals(_uid, [], startDate, endDate);
     }
   }
+}
+
+/** Adds meals saved offline and hides meals deleted offline, until the outbox syncs. */
+async function withPendingMeals(uid: string, meals: Meal[], from: string, to: string): Promise<Meal[]> {
+  const jobs = await pendingJobs(uid);
+  if (jobs.length === 0) return meals;
+  const deleted = new Set(jobs.filter((j) => j.fn === 'deleteMeal').map((j) => String(j.data.mealId)));
+  const known = new Set(meals.map((m) => m.id));
+  const added: Meal[] = [];
+  for (const j of jobs) {
+    if (j.fn !== 'createMeal') continue;
+    const d = j.data as { mealId: string; type: Meal['type']; foods: Meal['foods']; imageUri?: string; createdAt: string };
+    if (known.has(d.mealId) || d.createdAt < from || d.createdAt > to) continue;
+    const sum = (k: 'calories' | 'protein' | 'carbs' | 'fat') =>
+      d.foods.reduce((acc, f) => acc + Number((f as unknown as Record<string, unknown>)[k] || 0), 0);
+    added.push({
+      id: d.mealId,
+      type: d.type,
+      foods: d.foods,
+      totalCalories: sum('calories'),
+      totalProtein: sum('protein'),
+      totalCarbs: sum('carbs'),
+      totalFat: sum('fat'),
+      imageUri: d.imageUri,
+      createdAt: d.createdAt,
+    });
+  }
+  return [...meals, ...added].filter((m) => !deleted.has(m.id));
 }
 
 export async function getAllMeals(uid: string): Promise<Meal[]> {
@@ -401,7 +430,28 @@ export async function applyCoinPurchase(transactionId: string, productId: string
   );
 }
 
+/** Permanently deletes the signed-in user's account and all their data on the server. */
+export async function deleteAccountOnServer(): Promise<void> {
+  await callFn<{ confirm: 'DELETE' }, { deleted: boolean }>('deleteAccount', { confirm: 'DELETE' });
+}
+
 /** Asks the server to verify the Pro entitlement with RevenueCat and store it. */
+export type AiReportReason = 'wrong_food' | 'wrong_amount' | 'offensive' | 'other';
+
+/** Flags an AI result for review without leaving the app (Google Play AI content policy). */
+export async function reportAiResultOnServer(input: {
+  reason: AiReportReason;
+  note?: string;
+  source?: 'photo' | 'text' | 'voice' | 'barcode' | 'unknown';
+  foods: { name: string; calories: number }[];
+}): Promise<void> {
+  const foods = input.foods.slice(0, 30).map((f) => ({
+    name: String(f.name || '').slice(0, 120),
+    calories: Math.max(0, Math.min(20000, Number(f.calories) || 0)),
+  }));
+  await callFn('reportAiResult', { ...input, note: input.note?.slice(0, 500), foods });
+}
+
 export async function syncPremiumStatusOnServer(): Promise<boolean> {
   const out = await callFn<Record<string, never>, { isPremium: boolean }>('syncPremiumStatus', {});
   return Boolean(out.isPremium);
@@ -417,20 +467,26 @@ export async function saveWaterLog(date: string, intake: number, goal: number): 
   if (!isYmdDate(date)) return;
   if (!Number.isFinite(intake) || intake < 0) return;
   if (!Number.isFinite(goal) || goal <= 0) return;
-  await callFn('logWater', { date, intake, goal });
+  const uid = auth.currentUser?.uid;
+  if (!uid) return;
+  await callOrQueue(uid, 'logWater', { date, intake, goal });
 }
 
 export async function saveWeightLog(date: string, weight: number): Promise<void> {
   if (!isYmdDate(date)) return;
   if (!Number.isFinite(weight) || weight <= 0) return;
-  await callFn('logWeight', { date, weight });
+  const uid = auth.currentUser?.uid;
+  if (!uid) return;
+  await callOrQueue(uid, 'logWeight', { date, weight });
 }
 
 export async function saveFastingLog(date: string, durationHours: number, goalHours: number): Promise<void> {
   if (!isYmdDate(date)) return;
   if (!Number.isFinite(durationHours) || durationHours < 0) return;
   if (!Number.isFinite(goalHours) || goalHours <= 0) return;
-  await callFn('logFasting', { date, durationHours, goalHours });
+  const uid = auth.currentUser?.uid;
+  if (!uid) return;
+  await callOrQueue(uid, 'logFasting', { date, durationHours, goalHours });
 }
 
 export async function fetchHealthHistory(): Promise<{ waterHistory: any[]; weightHistory: any[]; fastingHistory: any[] }> {

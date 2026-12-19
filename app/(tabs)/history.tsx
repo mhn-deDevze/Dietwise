@@ -13,7 +13,7 @@ import { Text } from '../../src/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { typography, spacing, shadows, useTheme } from '../../src/theme';
+import { typography, spacing, shadows, useTheme, brand, fonts } from '../../src/theme';
 import { useStore, Meal } from '../../src/store/useStore';
 import { formatCalories } from '../../src/utils/calories';
 import { getLocalToday } from '../../src/utils/date';
@@ -105,8 +105,8 @@ export default function HistoryScreen() {
       paddingBottom: spacing.base,
     },
     title: {
-      fontSize: 26,
-      fontWeight: '800',
+      fontFamily: fonts.display,
+      fontSize: 30,
       color: c.textPrimary,
       letterSpacing: -0.5,
     },
@@ -124,25 +124,23 @@ export default function HistoryScreen() {
     },
     summaryCard: {
       flex: 1,
-      backgroundColor: c.surface,
-      borderRadius: 16,
+      borderRadius: 22,
       padding: spacing.base,
-      alignItems: 'center',
-      ...shadows.sm,
     },
     summaryLabel: {
-      ...typography.caption,
-      color: c.textSecondary,
-      marginBottom: 4,
+      fontSize: 13,
+      fontWeight: '600',
+      color: brand.forest,
+      marginBottom: 6,
     },
     summaryValue: {
-      fontSize: 22,
-      fontWeight: '800',
-      color: c.primary,
+      fontFamily: fonts.display,
+      fontSize: 26,
+      color: brand.forest,
     },
     summaryUnit: {
-      ...typography.caption,
-      color: c.textMuted,
+      fontSize: 12,
+      color: brand.forest,
       marginTop: 2,
     },
 
@@ -167,7 +165,6 @@ export default function HistoryScreen() {
       borderRadius: 16,
       marginBottom: spacing.itemGap,
       overflow: 'hidden',
-      ...shadows.sm,
     },
     mealCardTop: {
       flexDirection: 'row',
@@ -362,17 +359,17 @@ export default function HistoryScreen() {
 
         {/* Summary */}
         <View style={ds.summaryRow}>
-          <View style={ds.summaryCard}>
-            <Text style={ds.summaryLabel}>{t('history.dailyAvg')}</Text>
+          <View style={[ds.summaryCard, { backgroundColor: brand.tangerine }]}>
+            <Text style={ds.summaryLabel}>{t('foodDetail.calories')}</Text>
             <Text style={ds.summaryValue}>{formatCalories(dayTotals.calories)}</Text>
             <Text style={ds.summaryUnit}>{t('home.kcal')}</Text>
           </View>
-          <View style={ds.summaryCard}>
+          <View style={[ds.summaryCard, { backgroundColor: brand.coral }]}>
             <Text style={ds.summaryLabel}>{t('home.protein')}</Text>
             <Text style={ds.summaryValue}>{Math.round(dayTotals.protein)}</Text>
             <Text style={ds.summaryUnit}>{t('home.grams')}</Text>
           </View>
-          <View style={ds.summaryCard}>
+          <View style={[ds.summaryCard, { backgroundColor: brand.sun }]}>
             <Text style={ds.summaryLabel}>{t('home.carbs')}</Text>
             <Text style={ds.summaryValue}>{Math.round(dayTotals.carbs)}</Text>
             <Text style={ds.summaryUnit}>{t('home.grams')}</Text>
