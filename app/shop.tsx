@@ -17,7 +17,7 @@ import { useTheme, typography, spacing, shadows, brand, fonts } from '../src/the
 import { useStore } from '../src/store/useStore';
 import {
   findPackageForCoinAmount,
-  getCurrentOffering,
+  getCoinOffering,
   purchasePackage,
   restoreRevenueCatPurchases,
   revenueCatConfigured,
@@ -48,7 +48,7 @@ export default function ShopScreen() {
     const loadOfferings = async () => {
       if (!revenueCatConfigured()) return;
       try {
-        const current = await getCurrentOffering();
+        const current = await getCoinOffering();
         setOffering(current);
       } catch {
         setOffering(null);

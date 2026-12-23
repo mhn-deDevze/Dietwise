@@ -173,6 +173,9 @@ const coinPurchaseSchema = z.object({
 
 /** RevenueCat product IDs — override via RC_COINS_* env if they change. */
 const DEFAULT_COIN_PRODUCTS: Record<string, number> = {
+  "com.dietwise.wisecoins.25": 25,
+  "com.dietwise.wisecoins.65": 65,
+  "com.dietwise.wisecoins.175": 175,
   prod16d2a1f781: 25,
   prodeda41cd525: 65,
   prod0fb80192b0: 175,

@@ -22,15 +22,15 @@ const RC_ENTITLEMENT_PRO =
 const RC_COINS_25_PRODUCT_ID =
   process.env.EXPO_PUBLIC_RC_COINS_25_PRODUCT_ID ||
   extra?.rcCoins25ProductId ||
-  '';
+  'com.dietwise.wisecoins.25';
 const RC_COINS_65_PRODUCT_ID =
   process.env.EXPO_PUBLIC_RC_COINS_65_PRODUCT_ID ||
   extra?.rcCoins65ProductId ||
-  '';
+  'com.dietwise.wisecoins.65';
 const RC_COINS_175_PRODUCT_ID =
   process.env.EXPO_PUBLIC_RC_COINS_175_PRODUCT_ID ||
   extra?.rcCoins175ProductId ||
-  '';
+  'com.dietwise.wisecoins.175';
 const RC_MONTHLY_PRODUCT_ID =
   process.env.EXPO_PUBLIC_RC_MONTHLY_PRODUCT_ID ||
   extra?.rcMonthlyProductId ||
@@ -112,6 +112,17 @@ export async function getCurrentOffering(): Promise<PurchasesOffering | null> {
   if (!configured) return null;
   const offerings = await Purchases.getOfferings();
   return offerings.current || null;
+}
+
+/** Offering that holds the WiseCoin packs (separate from the subscription paywall). */
+const RC_COINS_OFFERING = process.env.EXPO_PUBLIC_RC_COINS_OFFERING || 'wisecoins_store';
+
+export async function getCoinOffering(): Promise<PurchasesOffering | null> {
+  if (Platform.OS === 'web') return null;
+  await ensureRevenueCat(useStore.getState().uid || undefined);
+  if (!configured) return null;
+  const offerings = await Purchases.getOfferings();
+  return offerings.all?.[RC_COINS_OFFERING] || offerings.current || null;
 }
 
 export async function purchasePackage(pkg: PurchasesPackage): Promise<CustomerInfo | null> {

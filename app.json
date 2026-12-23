@@ -14,7 +14,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.nutrisnap.app",
+      "bundleIdentifier": "com.dietwise.app",
       "usesAppleSignIn": true,
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -54,7 +54,7 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.nutrisnap.app",
+      "package": "com.dietwise.app",
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
